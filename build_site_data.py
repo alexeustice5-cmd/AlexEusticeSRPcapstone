@@ -51,6 +51,14 @@ def main():
     out["rates"] = {int(r.year): float(r.rate) for r in rc.itertuples()}
     out["cpi"] = {int(r.year): float(r.cpi) for r in rc.itertuples()}
 
+    # The current year, before the Census has released it: Zillow's average so far.
+    last_acs = int(counties.year.max())
+    later = zillow[zillow.year > last_acs]
+    if len(later):
+        y = int(later.year.max())
+        cur = later[later.year == y]
+        out["partial"] = {"year": y, "months": int(cur.months.max()), "zhvi": {r.place: num(r.zhvi) for r in cur.itertuples()}}
+
     m = pd.read_csv(HERE / "zillow_zhvi_monthly.csv").sort_values("month")
     out["monthly"] = {p: {"start": g.month.iloc[0], "v": [int(v) for v in g.zhvi]} for p, g in m.groupby("place")}
 

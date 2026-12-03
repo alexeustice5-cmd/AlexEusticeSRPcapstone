@@ -7,7 +7,7 @@ Makes two graphs:
   q1_california_county_ranking.png    all 58 California counties ranked by price-to-income ratio
 
 Inputs: acs_data.csv (made by `acs_income_vs_home_value.py counties`), and ACS 5-year
-2020-2024 county data downloaded here (cached in ca_counties_2024_5yr.csv).
+the newest ACS 5-year county data (ca_counties_5yr.csv, made by update_data.py).
 Run: uv run python q1_santa_barbara_ratio.py
 """
 from pathlib import Path
@@ -18,8 +18,7 @@ import pandas as pd
 import requests
 
 HERE = Path(__file__).parent
-SF = "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF"
-COUNTY_CACHE = HERE / "ca_counties_2024_5yr.csv"
+COUNTY_CACHE = HERE / "ca_counties_5yr.csv"
 
 SB, CA, US = "Santa Barbara County", "California", "United States"
 BLUE, ORANGE, AQUA, YELLOW, PINK = "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4"
@@ -92,28 +91,17 @@ def trend_chart(df: pd.DataFrame, out: Path):
 
 
 def fetch_ca_counties() -> pd.DataFrame:
-    if COUNTY_CACHE.exists():
-        return pd.read_csv(COUNTY_CACHE)
-
-    def table(t):
-        text = requests.get(f"{SF}/data/5YRData/acsdt5y2024-{t}.dat", timeout=600).text
-        rows = [l.split("|") for l in text.splitlines()]
-        d = pd.DataFrame(rows[1:], columns=rows[0])
-        d = d[d.GEO_ID.str.startswith("0500000US06") | (d.GEO_ID == "0400000US06")]
-        return d.set_index("GEO_ID")[rows[0][1]].astype(float)
-
-    geos = pd.read_csv(f"{SF}/documentation/Geos20245YR.txt", sep="|", dtype=str,
-                       usecols=["GEO_ID", "NAME"], encoding="latin-1")
-    names = geos.set_index("GEO_ID").NAME.str.replace(", California", "")
-    df = pd.DataFrame({"income": table("b19013"), "home_value": table("b25077")})
-    df["place"] = names.reindex(df.index)
-    df = df.reset_index()
-    df.to_csv(COUNTY_CACHE, index=False)
-    return df
+    """Newest ACS 5-year county data (downloaded by update_data.py)."""
+    if not COUNTY_CACHE.exists():
+        import update_data
+        update_data.update_counties_5yr()
+    return pd.read_csv(COUNTY_CACHE)
 
 
 def ranking_chart(df: pd.DataFrame, out: Path):
     df = df.assign(ratio=df.home_value / df.income)
+    y = int(df.year.iloc[0])
+    span = f"{y - 4}–{y}"
     state = df[df.GEO_ID == "0400000US06"].ratio.iloc[0]
     c = df[df.GEO_ID != "0400000US06"].sort_values("ratio", ascending=True).reset_index(drop=True)
     n = len(c)
@@ -145,11 +133,11 @@ def ranking_chart(df: pd.DataFrame, out: Path):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GRID)
     ax.set_xlabel("Median home value ÷ median household income", fontsize=9, color=MUTED)
-    fig.suptitle(f"California counties by price-to-income ratio (ACS 2020–2024)",
+    fig.suptitle(f"California counties by price-to-income ratio (ACS {span})",
                  x=0.02, ha="left", fontsize=13, color=INK)
     fig.text(0.02, 0.955, f"#1 is the least affordable. Santa Barbara ranks #{rank[SB]} of {n}.",
              fontsize=9.5, color=MUTED)
-    fig.text(0.02, 0.008, "Source: U.S. Census Bureau, ACS 5-year estimates 2020–2024, B25077 ÷ B19013. "
+    fig.text(0.02, 0.008, f"Source: U.S. Census Bureau, ACS 5-year estimates {span}, B25077 ÷ B19013. "
              "5-year data covers all 58 counties.", fontsize=7.5, color=MUTED)
     fig.subplots_adjust(left=0.2, right=0.97, top=0.94, bottom=0.05)
     fig.savefig(out, dpi=160)

@@ -22,6 +22,7 @@
 - **Who can afford the median home:** a household can afford it if the monthly cost is no more than 28% of its gross income, a common lender guideline. The share of households above that income is read from the income brackets, assuming incomes are spread evenly within each bracket. Above $200,000, the share is estimated with a Pareto curve fitted to the $150,000–$200,000 and $200,000+ brackets.
 - **Inflation-adjusted dollars:** the “2025 $” switch multiplies each year’s dollars by the 2025 CPI-U average ÷ that year’s average. Ratios and shares don’t change. The 2025 average uses 11 months, because October 2025 CPI data was never published.
 - **Monthly Zillow values** are shown as published. Yearly Zillow figures are the average of the 12 months.
+- **The current year** (for example 2026) is shown only where data exists: Zillow's average for the months published so far, and the mortgage rate so far. Census figures for a year come out the following September (1-year) and December (5-year), so income-based measures end one year earlier.
 
 ### Limits to keep in mind
 
@@ -30,6 +31,10 @@
 - San Luis Obispo city’s income likely understates working households, because Cal Poly students living off campus count as low-income households.
 - The affordability share counts income only. It ignores savings for the down payment, debts and credit, so the true share of households who could buy is lower.
 - Median rent covers all rented homes, which are often smaller than owned homes, so the rent-versus-own comparison is not like-for-like.
+
+### Automatic updates
+
+On the 1st and 15th of every month, an automatic job on GitHub runs `update_data.py`. It adds any new Census years, refreshes Zillow values, mortgage rates and inflation, redraws every graph and updates this website. New Census years appear within about two weeks of their release.
 
 ### Reproducing the numbers
 

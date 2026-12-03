@@ -17,7 +17,11 @@ To edit on github.com, open the file, click the pencil icon, make your changes, 
 
 ## Updating the data and graphs
 
-Run these on your computer from this folder, then commit and push the changed files:
+**Automatic:** on the 1st and 15th of every month, GitHub runs `update_data.py` (see `.github/workflows/update-data.yml`). It adds any newly released Census years, refreshes Zillow, mortgage rates and inflation, redraws every graph and commits the result, which republishes the website. To run it right away, open the repository's **Actions** tab, choose **Update data**, then **Run workflow**.
+
+**On your computer:** `uv run python update_data.py` does the same thing; then commit and push.
+
+To rebuild everything from scratch instead, run these from this folder, then commit and push the changed files:
 
 ```bash
 export UV_PROJECT_ENVIRONMENT=.venv.nosync
@@ -27,10 +31,10 @@ uv run python affordability_donuts.py counties
 uv run python affordability_donuts.py cities
 uv run python q1_santa_barbara_ratio.py
 uv run python fetch_extra_data.py
-uv run python build_site_data.py
+uv run python update_data.py
 ```
 
-Delete `acs_data.csv`, `acs_data_cities.csv`, `zillow_zhvi_annual.csv`, `extra_acs.csv`, `rates_cpi.csv` or `zillow_zhvi_monthly.csv` first to download fresh data. The scripts read a Census API key from `.census_api_key`, which is never uploaded.
+To start over, delete `acs_data.csv`, `acs_data_cities.csv`, `zillow_zhvi_annual.csv`, `extra_acs.csv`, `rates_cpi.csv` or `zillow_zhvi_monthly.csv` first to download fresh data. The scripts read a Census API key from `.census_api_key`, which is never uploaded.
 
 ## Data
 

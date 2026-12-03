@@ -326,7 +326,10 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   // ---------- data helpers ----------
   const rowsOf = (p) => DATA[p.src[0]][p.src[1]] || [];
   const rowAt = (p, y) => rowsOf(p).find((r) => r.y === y);
-  const BASE = 2025;  // inflation-adjusted figures are in BASE-year dollars (CPI-U yearly average)
+  // LAST: newest Census 1-year year. BASE: inflation-adjusted figures use that year's dollars (CPI-U average).
+  // PART: the current year, which only has Zillow values so far (set from data/places.json).
+  let LAST = 2025, BASE = 2025, PART = null;
+  const partLabel = () => PART ? (PART.months >= 12 ? "Jan–Dec" : `Jan–${MONTHS[PART.months - 1]}`) : "";
   const adj = (v, y) => v == null ? null : real && DATA.cpi[y] ? v * DATA.cpi[BASE] / DATA.cpi[y] : v;
   const dollarNote = () => real ? `${BASE} dollars` : "dollars of each year";
   const taxFor = (p) => p.id === "us" ? ASSUME.taxUS : ASSUME.taxCA;
@@ -482,20 +485,26 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     if (!host) return;
     const m = METRICS[metric], rows = DATA.oneYear;
     const val = (r) => { const v = m.get(r); return v ? (m.ratio ? v : adj(v, r.y)) : null; };
-    const years = rows["California"].map((r) => r.y), x0 = years[0], x1 = years[years.length - 1];
+    const years = rows["California"].map((r) => r.y), x0 = years[0];
     const on = OVERVIEW.filter((p) => overviewOn.has(p[0]));
     const series = on.map((p) => ({ color: p[2], pts: rows[p[0]].map((r) => [r.y, val(r)]) }));
+    // Zillow values exist for the current year before the Census releases it: add that partial year.
+    const partial = PART && metric === "zvalue";
+    if (partial) { years.push(PART.year); series.forEach((s, i) => { const v = PART.zhvi[on[i][0]]; if (v) s.pts.push([PART.year, adj(v, PART.year)]); }); }
+    const x1 = years[years.length - 1];
     const fmt = m.ratio ? times : money;
     const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, series, x0, x1, tick: m.ratio ? (v) => (+v.toFixed(1)) + "×" : money, gap: true });
     host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
+    const at = (i, y) => { const q = series[i].pts.find((q) => q[0] === y); return q && q[1] ? q[1] : null; };
     hover(host, c, Math.round, (y) => {
-      const list = on.map((p) => { const r = rows[p[0]].find((q) => q.y === y); return r && val(r) ? [p, val(r)] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+      const list = on.map((p, i) => at(i, y) ? [p, at(i, y)] : null).filter(Boolean).sort((a, b) => b[1] - a[1]);
       if (!list.length) return "";
-      return tipTable(y, [], list.map(([p, v]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${esc(fmt(v))}</td></tr>`));
+      return tipTable(partial && y === PART.year ? `${y} so far` : y, [], list.map(([p, v]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${esc(fmt(v))}</td></tr>`),
+        partial && y === PART.year ? `Average of ${partLabel()}; the year isn't over` : "");
     });
-    EXPORTS.overview = { file: "affordability_" + metric, title: () => m.label, subtitle: () => m.ratio ? "ACS 1-year; no 2020 estimate" : `ACS 1-year / Zillow, ${dollarNote()}`,
+    EXPORTS.overview = { file: "affordability_" + metric, title: () => m.label, subtitle: () => m.ratio ? "ACS 1-year; no 2020 estimate" : `ACS 1-year / Zillow, ${dollarNote()}${partial ? `; ${PART.year} = ${partLabel()} average` : ""}`,
       parts: () => [{ svg: host.querySelector("svg") }],
-      csv: () => [["year", ...on.map((p) => p[0])], ...years.map((y) => [y, ...on.map((p) => { const r = rows[p[0]].find((q) => q.y === y); const v = r && val(r); return v ? (m.ratio ? v.toFixed(2) : Math.round(v)) : ""; })])] };
+      csv: () => [["year", ...on.map((p) => p[0])], ...years.map((y) => [partial && y === PART.year ? `${y} (${partLabel()})` : y, ...on.map((p, i) => { const v = at(i, y); return v ? (m.ratio ? v.toFixed(2) : Math.round(v)) : ""; })])] };
   }
 
   // ---------- compare: stacked income, home value, ratio, mortgage rate ----------
@@ -504,7 +513,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     if (!host) return;
     const chosen = PLACES.filter((p) => compareOn.has(p.id));
     const all = chosen.flatMap((p) => rowsOf(p).map((r) => r.y));
-    const x0 = Math.min(...all, 2010), x1 = Math.max(...all, 2025);
+    const x0 = Math.min(...all, 2010), x1 = Math.max(...all, PART ? PART.year : LAST);
     const width = Math.max(320, host.clientWidth);
     const gap = chosen.some((p) => p.src[0] === "oneYear");
     const mk = (get, h, tick) => lineChart({ width, height: h, x0, x1, gap, tick,
@@ -516,10 +525,10 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     host.innerHTML = `<h4>Median household income</h4><div class="plot">${inc.svg}</div>
       <h4>Median home value · Census</h4><div class="plot">${val.svg}</div>
       <h4>Price ÷ income · Census</h4><div class="plot">${ratio.svg}</div>
-      <h4>30-year fixed mortgage rate · U.S. average</h4><div class="plot">${rate.svg}</div><div class="tip" hidden></div>`;
+      <h4>30-year fixed mortgage rate · U.S. average${PART && DATA.rates[PART.year] ? ` (${PART.year} so far)` : ""}</h4><div class="plot">${rate.svg}</div><div class="tip" hidden></div>`;
     hover(host, inc, Math.round, (y) => {
       const list = chosen.map((p) => [p, rowAt(p, y)]).filter(([, r]) => r).sort((a, b) => b[1].val / b[1].inc - a[1].val / a[1].inc);
-      if (!list.length) return "";
+      if (!list.length) return DATA.rates[y] ? tipTable(`${y} so far`, [], [`<tr><td>30-year mortgage rate</td><td>${DATA.rates[y].toFixed(2)}%</td></tr>`], "No Census estimates for this year yet") : "";
       return tipTable(y, ["Income", "Home value", "Ratio"], list.map(([p, r]) =>
         `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${dollars(adj(r.inc, y))}</td><td>${dollars(adj(r.val, y))}</td><td>${times(r.val / r.inc)}</td></tr>`),
         DATA.rates[y] ? `30-year mortgage rate: ${DATA.rates[y].toFixed(2)}%` : "");
@@ -621,7 +630,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     if (!host) return;
     const p = byId[rentPlace], tax = taxFor(p);
     const pts = rowsOf(p).filter((r) => r.rent && DATA.rates[r.y]).map((r) => ({ y: r.y, rent: adj(r.rent, r.y), own: adj(ownCost(r.val, r.y, tax).total, r.y), rate: DATA.rates[r.y] }));
-    const x0 = Math.min(2010, ...pts.map((q) => q.y)), x1 = Math.max(2025, ...pts.map((q) => q.y));
+    const x0 = Math.min(2010, ...pts.map((q) => q.y)), x1 = Math.max(LAST, ...pts.map((q) => q.y));
     const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, x0, x1, gap: p.src[0] === "oneYear", tick: (v) => "$" + Math.round(v).toLocaleString("en-US"),
       series: [{ color: "--s1", pts: pts.map((q) => [q.y, q.own]) }, { color: "--s2", pts: pts.map((q) => [q.y, q.rent]) }] });
     host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
@@ -641,7 +650,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     if (!host) return;
     const chosen = PLACES.filter((p) => affordOn.has(p.id));
     const data = chosen.map((p) => [p, rowsOf(p).filter((r) => DATA.rates[r.y]).map((r) => ({ y: r.y, ...affordability(p, r) })).filter((q) => q.share != null)]);
-    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, x0: 2010, x1: 2025, gap: chosen.some((p) => p.src[0] === "oneYear"), tick: (v) => Math.round(v * 100) + "%",
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, x0: 2010, x1: LAST, gap: chosen.some((p) => p.src[0] === "oneYear"), tick: (v) => Math.round(v * 100) + "%",
       series: data.map(([p, q]) => ({ color: p.color, dash: p.dash, pts: q.map((v) => [v.y, v.share]) })) });
     host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
     hover(host, c, Math.round, (y) => {
@@ -690,9 +699,9 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = document.getElementById("play"); if (b) b.textContent = "▶ Play"; }
   function togglePlay() {
     if (playing) return stopPlay();
-    if (year >= 2025) setYear(2010);
+    if (year >= LAST) setYear(2010);
     document.getElementById("play").textContent = "❚❚ Pause";
-    playing = setInterval(() => { if (year >= 2025) return stopPlay(); setYear(year + 1 === 2020 ? 2021 : year + 1); }, 900);
+    playing = setInterval(() => { if (year >= LAST) return stopPlay(); setYear(year + 1 === 2020 ? 2021 : year + 1); }, 900);
   }
 
   // ---------- calculator ----------
@@ -773,7 +782,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
           <div class="win-body">
             <div class="card">
               <div class="chart-head"><h3>Affordability</h3>
-                <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}</option>`).join("")}</select>
+                <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}${k === "zvalue" && PART ? ` (to ${PART.year})` : ""}</option>`).join("")}</select>
                 ${dl("overview")}
                 <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-set="ov" data-key="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
               </div>
@@ -798,6 +807,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
         <div><dt>Price ÷ income · Zillow</dt><dd>${times(last.z / last.inc)}</dd></div>
         <div><dt>Price ÷ income · Census</dt><dd>${times(last.val / last.inc)}</dd></div>
         <div><dt>Zillow ratio in ${first.y}</dt><dd>${times(first.z / first.inc)}</dd></div>
+        ${PART && PART.zhvi[side] ? `<div><dt>Zillow ${PART.year} so far (${partLabel()})</dt><dd>${dollars(adj(PART.zhvi[side], PART.year))}</dd></div>` : ""}
       </dl>
       <div class="side-links"><a href="#compare">› Compare places</a><a href="#calculator">› Affordability calculator</a><a href="#methods">› Sources and methods</a></div>`;
   }
@@ -835,8 +845,8 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   function yearsSection() {
     return section("years", "Year by year", "Drag through the years",
-      "Move the slider or press Play to see each place’s monthly cost of the median home and the price-to-income ranking change from 2010 to 2025. Larger rings mean higher monthly costs.",
-      `<div class="yearbar"><span class="yr" id="year-label">${year}</span><input type="range" id="year" min="2010" max="2025" step="1" value="${year}" aria-label="Year"><button class="btn small" id="play" type="button">▶ Play</button>${dl("years")}</div>
+      `Move the slider or press Play to see each place’s monthly cost of the median home and the price-to-income ranking change from 2010 to ${LAST}. Larger rings mean higher monthly costs.`,
+      `<div class="yearbar"><span class="yr" id="year-label">${year}</span><input type="range" id="year" min="2010" max="${LAST}" step="1" value="${year}" aria-label="Year"><button class="btn small" id="play" type="button">▶ Play</button>${dl("years")}</div>
        <div id="years-body" style="display:grid;gap:16px"></div>
        <p class="hint">Counties, California and the US, ACS 1-year estimates. Each year uses that year's average mortgage rate.</p>`);
   }
@@ -948,6 +958,10 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     try {
       const [pageText, dataText, mapText] = await Promise.all([getText("content/page.json"), getText("data/places.json"), getText("data/ca_map.json")]);
       page = JSON.parse(pageText); DATA = JSON.parse(dataText); MAP = JSON.parse(mapText);
+      LAST = Math.max(...DATA.oneYear.California.map((r) => r.y));
+      BASE = DATA.cpi[LAST] ? LAST : LAST - 1;
+      PART = DATA.partial || null;
+      year = LAST;
       const files = [...page.questions.map((q) => q.answer), page.notes];
       const texts = await Promise.all(files.map((f) => getText(f).catch(() => "")));
       files.forEach((f, i) => { answers[f] = texts[i]; });

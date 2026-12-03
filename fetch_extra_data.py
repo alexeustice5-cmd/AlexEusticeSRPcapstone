@@ -10,7 +10,7 @@ Downloads (each cached; delete the file to re-download):
   zillow_zhvi_monthly.csv  Zillow Home Value Index by month for the three counties,
                            California and the United States.
   data/ca_map.json         California county outlines (Census cartographic boundaries)
-                           with each county's price-to-income ratio (ACS 2020-2024).
+                           with each county's price-to-income ratio (newest ACS 5-year).
 
 Run: uv run python fetch_extra_data.py
 """
@@ -26,7 +26,8 @@ import requests
 import shapefile  # pyshp
 
 HERE = Path(__file__).parent
-KEY = os.environ.get("CENSUS_API_KEY") or (HERE / ".census_api_key").read_text().strip()
+KEY = os.environ.get("CENSUS_API_KEY") or ((HERE / ".census_api_key").read_text().strip() if (HERE / ".census_api_key").exists() else None)
+# Without a key the Census API still answers small numbers of requests.
 
 BRACKETS = [f"B19001_{i:03d}E" for i in range(1, 18)]  # 001 = total, 002..017 = brackets
 VARS = ["B25064_001E", "B19080_005E"] + BRACKETS
@@ -45,7 +46,9 @@ SETS = {
 
 def census(year, survey, geo_for, geo_in):
     url = f"https://api.census.gov/data/{year}/acs/{survey}"
-    params = {"get": ",".join(VARS), "for": geo_for, "key": KEY}
+    params = {"get": ",".join(VARS), "for": geo_for}
+    if KEY:
+        params["key"] = KEY
     if geo_in:
         params["in"] = geo_in
     for _ in range(10):
@@ -137,7 +140,8 @@ def build_map():
     name = "cb_2023_us_county_20m"
     sf = shapefile.Reader(shp=io.BytesIO(z.read(name + ".shp")), dbf=io.BytesIO(z.read(name + ".dbf")))
     fields = [f[0] for f in sf.fields[1:]]
-    ratios = pd.read_csv(HERE / "ca_counties_2024_5yr.csv")
+    ratios = pd.read_csv(HERE / "ca_counties_5yr.csv")
+    y = int(ratios.year.iloc[0])
     ratios["geoid"] = ratios.GEO_ID.str[-5:]
     ratios = ratios.set_index("geoid")
 
@@ -170,7 +174,7 @@ def build_map():
                          "value": None if r is None else int(r.home_value)})
     state = ratios.loc[ratios.place == "California"].iloc[0] if (ratios.place == "California").any() else None
     out.parent.mkdir(exist_ok=True)
-    out.write_text(json.dumps({"width": 600, "height": height, "years": "2020–2024",
+    out.write_text(json.dumps({"width": 600, "height": height, "years": f"{y - 4}–{y}",
                                "state": None if state is None else {"income": int(state.income), "value": int(state.home_value)},
                                "counties": sorted(counties, key=lambda c: c["name"])}, separators=(",", ":")))
     print("map:", len(counties), "counties")
