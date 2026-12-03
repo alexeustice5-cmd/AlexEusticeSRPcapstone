@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central Coast Housing Affordability</title>
+<meta name="description" content="Home values and household incomes in Santa Barbara, Ventura and San Luis Obispo, compared with California and the United States.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+/* Layout: left section nav + marketing-style sections. Each = pill label, tight headline, grey subtext, then an app window on a soft gradient panel with halftone dots. */
+:root {
+  --bg: #ffffff; --panel-a: #e8eefb; --panel-b: #f6f7f9; --dots: #d9ef3c; --window: #ffffff; --sunken: #f4f5f7;
+  --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #2a59d6; --chip: #ffffff; --done: #157f3b;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --shadow: 0 1px 2px rgba(20, 24, 35, .05), 0 8px 24px rgba(20, 24, 35, .06);
+  --font: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-head: "Inter Tight", "Inter", -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115; --panel-a: #17213a; --panel-b: #14171d; --dots: #8a9a1e; --window: #181b21; --sunken: #1f232b;
+    --fg: #eceef2; --muted: #a2a8b6; --faint: #747b8a; --line: #2a2f38; --accent: #7ea2ff; --chip: #1f232b; --done: #4cc27a;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+a { color: var(--accent); }
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button, select { font: inherit; color: inherit; }
+
+.page { max-width: 1360px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 32px; }
+.topwrap { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 12px 8px; }
+.topbar { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-right: auto; color: var(--fg); text-decoration: none; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; background: var(--window); }
+.btn { border: 1px solid var(--line); background: var(--window); color: var(--fg); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--sunken); }
+.btn.small { padding: 3px 10px; font-size: 12.5px; }
+
+.layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 44px; }
+.main { display: grid; gap: 96px; min-width: 0; }
+.block { display: grid; gap: 28px; min-width: 0; }
+.sidenav { position: sticky; top: 76px; align-self: start; display: grid; gap: 2px; }
+.sidenav .side-label { font-size: 12px; color: var(--faint); font-weight: 500; padding: 0 10px 6px; }
+.sidenav a { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color .15s, color .15s; }
+.sidenav a:hover, .sidenav a[aria-current="true"] { background: var(--sunken); color: var(--fg); }
+.sidenav .n { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; flex: none; background: var(--window); }
+.sidenav .st { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--line); flex: none; }
+.sidenav .st.draft { background: var(--accent); } .sidenav .st.done { background: var(--done); }
+.sidenav .rule { height: 1px; background: var(--line); margin: 8px 10px; }
+@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .sidenav { display: none; } }
+
+.intro { display: grid; gap: 14px; max-width: 720px; scroll-margin-top: 72px; }
+.intro.wide { max-width: none; }
+.tag { justify-self: start; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 500; background: var(--window); }
+.tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.tagrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--font-head); text-wrap: balance; }
+h1 { font-size: clamp(36px, 6vw, 60px); line-height: 1.02; letter-spacing: -0.035em; font-weight: 700; }
+h2 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.06; letter-spacing: -0.03em; font-weight: 700; }
+h3 { font-size: 16px; letter-spacing: -0.01em; font-weight: 600; }
+h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--font); }
+.sub { color: var(--muted); font-size: 17px; max-width: 62ch; margin: 0; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 16px; max-width: 70ch; }
+.prose p { margin: 0; }
+.prose ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.prose strong, .prose h3 { color: var(--fg); }
+.empty { color: var(--faint); font-style: italic; margin: 0; }
+
+.panel { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(16px, 4vw, 44px); background: linear-gradient(135deg, var(--panel-a), var(--panel-b) 60%); }
+.panel::before, .panel::after { content: ""; position: absolute; pointer-events: none; background-image: radial-gradient(var(--dots) 32%, transparent 36%); background-size: 11px 11px; }
+.panel::before { left: -20px; bottom: -20px; width: 200px; height: 320px; -webkit-mask-image: radial-gradient(circle at 0% 100%, #000 20%, transparent 70%); mask-image: radial-gradient(circle at 0% 100%, #000 20%, transparent 70%); }
+.panel::after { right: 18%; top: -10px; width: 240px; height: 90px; opacity: .45; background-image: radial-gradient(#ffffff 32%, transparent 36%); -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 0%, #000 10%, transparent 70%); }
+.panel > * { position: relative; z-index: 1; }
+
+.window { background: var(--window); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); min-width: 0; }
+.app { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+@media (max-width: 860px) { .app { grid-template-columns: 1fr; } }
+.win-head { display: flex; gap: 12px; align-items: center; padding: 18px 20px 10px; }
+.avatar { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--line); display: grid; place-items: center; flex: none; }
+.win-title { font-weight: 600; font-size: 16px; }
+.win-sub { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; padding: 0 16px 12px; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs a { white-space: nowrap; padding: 5px 11px; border-radius: 999px; color: var(--muted); font-size: 13px; font-weight: 500; text-decoration: none; border: 1px solid transparent; }
+.tabs a:first-child { color: var(--fg); border-color: var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.win-body { padding: 16px; display: grid; gap: 16px; }
+
+.card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.chart-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.select { border: 1px solid var(--line); border-radius: 8px; background: var(--chip); padding: 3px 8px; font-size: 13px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.chart-head .pills { margin-left: auto; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--chip); border-radius: 999px; padding: 4px 11px; font-size: 12.5px; font-weight: 500; cursor: pointer; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+.pill svg { flex: none; }
+.pill[aria-pressed="false"] { color: var(--faint); }
+.pill[aria-pressed="false"] .dot, .pill[aria-pressed="false"] svg { opacity: .3; }
+.plot { position: relative; }
+.plot svg { display: block; width: 100%; }
+.plot text { fill: var(--faint); font-size: 11px; font-family: var(--font); }
+.tip { position: absolute; top: 8px; pointer-events: none; background: var(--window); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 10px; font-size: 12.5px; z-index: 2; }
+.tip table { border-collapse: collapse; }
+.tip th { text-align: right; font-weight: 500; color: var(--faint); font-size: 11.5px; padding: 0 0 4px 12px; }
+.tip th:first-child { text-align: left; padding-left: 0; color: var(--fg); font-weight: 600; font-size: 12.5px; }
+.tip td { padding: 2px 0 2px 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tip td:first-child { padding-left: 0; text-align: left; font-weight: 400; color: var(--muted); }
+.tip .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+
+.compare { padding: 18px; display: grid; gap: 16px; }
+.compare .hint { color: var(--faint); font-size: 12.5px; }
+.stack { position: relative; display: grid; gap: 6px; }
+.stack .plot + h4 { margin-top: 10px; }
+
+.feed-head { background: var(--sunken); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
+.feed-head span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.feed { display: grid; }
+.feed a { display: grid; grid-template-columns: 28px auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 8px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; border-radius: 8px; }
+.feed a:hover { background: var(--sunken); }
+.feed .icon { width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.chip { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; font-size: 12.5px; font-weight: 500; white-space: nowrap; background: var(--chip); }
+.feed .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 14px; }
+.state { font-size: 12px; color: var(--faint); white-space: nowrap; }
+.state.done { color: var(--done); } .state.draft { color: var(--accent); }
+
+.side { padding: 18px; display: grid; gap: 14px; align-content: start; }
+.side .big { font-family: var(--font-head); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+.side .label { color: var(--muted); font-size: 12.5px; }
+.kv { display: grid; gap: 9px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 13.5px; margin: 0; }
+.kv div { display: flex; justify-content: space-between; gap: 10px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 500; }
+.side-links { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; }
+.side-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; padding: 4px 0; }
+.side-links a:hover { color: var(--fg); }
+
+.graphs { display: grid; gap: 16px; }
+.graph { padding: 14px; display: grid; gap: 10px; margin: 0; }
+.graph .img { background: #fff; border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; }
+.graph img { display: block; width: 100%; min-width: 700px; height: auto; }
+.graph.tall img { min-width: 0; max-width: 620px; margin: 0 auto; }
+.caption { color: var(--muted); font-size: 13.5px; }
+.footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.footer a { color: var(--muted); }
+.notice { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--sunken); margin-top: 40px; }
+</style>
+</head>
+<body>
+<div id="app"><div class="page"><p class="notice">Loading…</p></div></div>
+
+<script>
+(() => {
+  // Where the content lives on GitHub (used for the "Edit" links).
+  const REPO = "alexeustice5-cmd/central-coast-housing";
+  const BRANCH = "main";
+  const editUrl = (path) => `https://github.com/${REPO}/edit/${BRANCH}/${path}`;
+
+  const AREAS = { sb: "--s1", ven: "--s2", slo: "--s3", ca: "--s4", us: "--s5" };
+  // Overview chart: counties + state + nation, ACS 1-year with Zillow.
+  const OVERVIEW = [
+    ["Santa Barbara County", "Santa Barbara", AREAS.sb], ["Ventura County", "Ventura", AREAS.ven],
+    ["San Luis Obispo County", "San Luis Obispo", AREAS.slo], ["California", "California", AREAS.ca], ["United States", "United States", AREAS.us],
+  ];
+  // Compare chart: every place, cities drawn dashed.
+  const COMPARE = [
+    { id: "sb-county", label: "Santa Barbara County", color: AREAS.sb, dash: false, src: ["oneYear", "Santa Barbara County"] },
+    { id: "sb-city", label: "Santa Barbara city", color: AREAS.sb, dash: true, src: ["fiveYear", "Santa Barbara (city)"] },
+    { id: "ven-county", label: "Ventura County", color: AREAS.ven, dash: false, src: ["oneYear", "Ventura County"] },
+    { id: "ven-city", label: "Ventura city", color: AREAS.ven, dash: true, src: ["fiveYear", "Ventura (city)"] },
+    { id: "slo-county", label: "San Luis Obispo County", color: AREAS.slo, dash: false, src: ["oneYear", "San Luis Obispo County"] },
+    { id: "slo-city", label: "San Luis Obispo city", color: AREAS.slo, dash: true, src: ["fiveYear", "San Luis Obispo (city)"] },
+    { id: "ca", label: "California", color: AREAS.ca, dash: false, src: ["oneYear", "California"] },
+    { id: "us", label: "United States", color: AREAS.us, dash: false, src: ["oneYear", "United States"] },
+  ];
+  const METRICS = {
+    zratio: { label: "Price ÷ income · Zillow", get: (r) => r[3] && r[3] / r[1], fmt: (v) => v.toFixed(1) + "×" },
+    cratio: { label: "Price ÷ income · Census", get: (r) => r[2] / r[1], fmt: (v) => v.toFixed(1) + "×" },
+    zvalue: { label: "Typical home value · Zillow", get: (r) => r[3], fmt: money },
+    cvalue: { label: "Median home value · Census", get: (r) => r[2], fmt: money },
+    income: { label: "Median household income", get: (r) => r[1], fmt: money },
+  };
+  const TALL = new Set(["q1_california_county_ranking.png"]);
+  const STATUS = { "not-started": "Not started", draft: "Drafting", done: "Done" };
+
+  let page, answers = {}, notes = "", DATA;
+  let metric = "zratio", side = "Santa Barbara County";
+  const overviewOn = new Set(OVERVIEW.map((p) => p[0]));
+  const compareOn = new Set(["sb-county", "sb-city", "ven-city", "slo-city", "ca"]);
+
+  function money(v) { return v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : "$" + Math.round(v / 1000) + "k"; }
+  const dollars = (v) => v == null ? "–" : "$" + Math.round(v).toLocaleString("en-US");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+  // Small Markdown: paragraphs, "-" or "*" bullets, ### headings, **bold**, *italic*.
+  function markdown(text) {
+    const out = []; let list = null;
+    const flush = () => { if (list) { out.push(`<ul>${list.join("")}</ul>`); list = null; } };
+    for (const raw of String(text || "").split("\n")) {
+      const line = raw.trim();
+      if (/^[-*] /.test(line)) { (list ||= []).push(`<li>${inline(line.slice(2))}</li>`); continue; }
+      flush();
+      if (/^#{1,6} /.test(line)) out.push(`<h3>${inline(line.replace(/^#+ /, ""))}</h3>`);
+      else if (line) out.push(`<p>${inline(line)}</p>`);
+    }
+    flush();
+    return out.join("");
+  }
+  const houseIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.6.6 0 0 1-.6.6H9.6V10H6.4v3.6H3.1a.6.6 0 0 1-.6-.6V7.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+  const pencil = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  const swatch = (color, dash) => `<svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(${color})" stroke-width="2.4" stroke-linecap="round" ${dash ? 'stroke-dasharray="4 3"' : ""}/></svg>`;
+
+  // ---------- generic line chart ----------
+  function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+  function lineChart({ width, height, series, x0, x1, tick, gap }) {
+    const pad = { l: 52, r: 14, t: 10, b: 24 };
+    const vals = series.flatMap((s) => s.pts.map((q) => q[1])).filter((v) => v != null);
+    const max = vals.length ? Math.max(...vals) : 1;
+    const step = niceStep(max / 5), top = Math.ceil(max / step) * step;
+    const X = (y) => pad.l + (y - x0) / (x1 - x0) * (width - pad.l - pad.r);
+    const Y = (v) => pad.t + (1 - v / top) * (height - pad.t - pad.b);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      g += `<line x1="${pad.l}" x2="${width - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`;
+      g += `<text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(tick(v))}</text>`;
+    }
+    const every = width < 560 ? 4 : 2;
+    for (let y = x0; y <= x1; y++) {
+      g += `<line x1="${X(y)}" x2="${X(y)}" y1="${pad.t}" y2="${height - pad.b}" stroke="var(--line)" stroke-opacity=".5"/>`;
+      if ((y - x0) % every === 0) g += `<text x="${X(y)}" y="${height - 6}" text-anchor="middle">${y}</text>`;
+    }
+    if (gap) {
+      g += `<rect x="${X(2019.6)}" y="${pad.t}" width="${X(2020.4) - X(2019.6)}" height="${height - pad.t - pad.b}" fill="var(--sunken)"/>`;
+      g += `<text x="${X(2020)}" y="${pad.t + 13}" text-anchor="middle">no 2020</text>`;
+    }
+    for (const s of series) {
+      const pts = s.pts.filter((q) => q[1] != null);
+      const segs = [[]];
+      pts.forEach((q, i) => { if (i && q[0] - pts[i - 1][0] > 1) segs.push([]); segs[segs.length - 1].push(q); });
+      for (const seg of segs) if (seg.length) g += `<path d="${seg.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("")}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+      const last = pts[pts.length - 1];
+      if (last) g += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="var(${s.color})" stroke="var(--window)" stroke-width="2"/>`;
+    }
+    g += `<line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${height - pad.b}" stroke="var(--faint)" stroke-dasharray="3 3" visibility="hidden"/>`;
+    return { svg: `<svg viewBox="0 0 ${width} ${height}" height="${height}">${g}</svg>`, X, pad, width };
+  }
+  // Hover: one crosshair through every chart in `host`, one tooltip.
+  function hover(host, chart, x0, x1, rowsFor) {
+    const tip = host.querySelector(".tip"), svgs = [...host.querySelectorAll("svg")];
+    const move = (e) => {
+      const r = svgs[0].getBoundingClientRect(), px = (e.clientX - r.left) * (chart.width / r.width);
+      if (px < chart.pad.l - 10 || px > chart.width - chart.pad.r + 10) return leave();
+      const year = Math.min(x1, Math.max(x0, Math.round(x0 + (px - chart.pad.l) / (chart.width - chart.pad.l - chart.pad.r) * (x1 - x0))));
+      const html = rowsFor(year);
+      if (!html) return leave();
+      svgs.forEach((s) => { const c = s.querySelector(".cross"); c.setAttribute("x1", chart.X(year)); c.setAttribute("x2", chart.X(year)); c.setAttribute("visibility", "visible"); });
+      tip.innerHTML = html; tip.hidden = false;
+      const left = chart.X(year) * (r.width / chart.width), hr = host.getBoundingClientRect();
+      const offset = r.left - hr.left;
+      tip.style.left = Math.max(0, left > r.width / 2 ? offset + left - tip.offsetWidth - 12 : offset + left + 12) + "px";
+    };
+    const leave = () => { tip.hidden = true; svgs.forEach((s) => s.querySelector(".cross").setAttribute("visibility", "hidden")); };
+    host.onpointermove = move; host.onpointerleave = leave;
+  }
+
+  // ---------- overview chart ----------
+  function drawOverview() {
+    const host = document.getElementById("plot");
+    if (!host) return;
+    const m = METRICS[metric], rows = DATA.oneYear;
+    const years = rows["California"].map((r) => r[0]), x0 = years[0], x1 = years[years.length - 1];
+    const series = OVERVIEW.filter((p) => overviewOn.has(p[0])).map((p) => ({ color: p[2], pts: rows[p[0]].map((r) => [r[0], m.get(r) || null]) }));
+    const tick = (v) => m.fmt === money ? money(v) : (+v.toFixed(1)) + "×";
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, series, x0, x1, tick, gap: true });
+    host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
+    hover(host, c, x0, x1, (year) => {
+      const list = OVERVIEW.filter((p) => overviewOn.has(p[0])).map((p) => { const r = rows[p[0]].find((q) => q[0] === year); return r && m.get(r) ? [p, m.get(r)] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+      if (!list.length) return "";
+      return `<table><tr><th colspan="2">${year}</th></tr>${list.map(([p, v]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${esc(m.fmt(v))}</td></tr>`).join("")}</table>`;
+    });
+  }
+
+  // ---------- compare: stacked income + home value ----------
+  function compareRows(p) { return DATA[p.src[0]][p.src[1]] || []; }
+  function drawCompare() {
+    const host = document.getElementById("stack");
+    if (!host) return;
+    const chosen = COMPARE.filter((p) => compareOn.has(p.id));
+    const all = chosen.flatMap((p) => compareRows(p).map((r) => r[0]));
+    const x0 = Math.min(...all, 2010), x1 = Math.max(...all, 2025);
+    const width = Math.max(320, host.clientWidth);
+    const gap = chosen.some((p) => p.src[0] === "oneYear");
+    const mk = (col, h) => lineChart({ width, height: h, x0, x1, gap, tick: money,
+      series: chosen.map((p) => ({ color: p.color, dash: p.dash, pts: compareRows(p).map((r) => [r[0], r[col]]) })) });
+    const inc = mk(1, 220), val = mk(2, 260);
+    host.innerHTML = `<h4>Median household income</h4><div class="plot">${inc.svg}</div>
+      <h4>Median home value · Census</h4><div class="plot">${val.svg}</div><div class="tip" hidden></div>`;
+    hover(host, inc, x0, x1, (year) => {
+      const list = chosen.map((p) => [p, compareRows(p).find((r) => r[0] === year)]).filter(([, r]) => r).sort((a, b) => b[1][2] - a[1][2]);
+      if (!list.length) return "";
+      return `<table><tr><th>${year}</th><th>Income</th><th>Home value</th></tr>${list.map(([p, r]) =>
+        `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${dollars(r[1])}</td><td>${dollars(r[2])}</td></tr>`).join("")}</table>`;
+    });
+  }
+
+  // ---------- page ----------
+  function overview() {
+    const qs = page.questions, d = DATA.oneYear[side], last = d[d.length - 1];
+    const first = d.find((r) => r[3]) || d[0];
+    return `<div class="block"><section class="intro" id="overview">
+        <span class="tag"><i class="dot"></i>SRP 2 · Housing research</span>
+        <h1>${esc(page.title)}</h1><p class="sub">${esc(page.subtitle)}</p></section>
+      <div class="panel"><div class="app">
+        <div class="window">
+          <div class="win-head"><div class="avatar">${houseIcon}</div>
+            <div><div class="win-title">Central Coast counties</div><div class="win-sub">Santa Barbara · Ventura · San Luis Obispo, California</div></div></div>
+          <nav class="tabs" aria-label="Sections"><a href="#overview">Overview</a><a href="#compare">Compare places</a>
+            ${qs.map((q, i) => `<a href="#q${i + 1}">Question ${i + 1}</a>`).join("")}<a href="#graphs">Graphs</a><a href="#data">Data</a></nav>
+          <div class="win-body">
+            <div class="card">
+              <div class="chart-head"><h3>Affordability</h3>
+                <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}</option>`).join("")}</select>
+                <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-ov="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
+              </div>
+              <div class="plot" id="plot"></div>
+            </div>
+            <div class="feed-head">Research questions<span>${qs.length} questions · ${qs.filter((q) => q.status === "done").length} done</span></div>
+            <div class="feed">${qs.map((q, i) => `<a href="#q${i + 1}"><span class="icon">${i + 1}</span><span class="chip">${esc(q.label)}</span>
+              <span class="text">${esc(q.question)}</span><span class="state ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}">${esc(STATUS[q.status] || "")}</span></a>`).join("")}</div>
+          </div>
+        </div>
+        <aside class="window side" id="side">${sidePanel()}</aside>
+      </div></div></div>`;
+  }
+  function sidePanel() {
+    const d = DATA.oneYear[side], last = d[d.length - 1], first = d.find((r) => r[3]) || d[0];
+    const zr = (r) => r[3] / r[1], cr = (r) => r[2] / r[1];
+    return `<select class="select" id="side-place" aria-label="Place">${OVERVIEW.map((p) => `<option${p[0] === side ? " selected" : ""}>${esc(p[0])}</option>`).join("")}</select>
+      <div><div class="label">Typical home value · Zillow ${last[0]}</div><div class="big num">${dollars(last[3])}</div></div>
+      <dl class="kv num">
+        <div><dt>Median household income</dt><dd>${dollars(last[1])}</dd></div>
+        <div><dt>Median home value · Census</dt><dd>${dollars(last[2])}</dd></div>
+        <div><dt>Price ÷ income · Zillow</dt><dd>${zr(last).toFixed(1)}×</dd></div>
+        <div><dt>Price ÷ income · Census</dt><dd>${cr(last).toFixed(1)}×</dd></div>
+        <div><dt>Zillow ratio in ${first[0]}</dt><dd>${zr(first).toFixed(1)}×</dd></div>
+      </dl>
+      <div class="side-links"><a href="#compare">› Compare places</a><a href="#graphs">› Supporting graphs</a><a href="#data">› Sources and assumptions</a></div>`;
+  }
+  function compareSection() {
+    return `<div class="block"><section class="intro" id="compare">
+        <span class="tag"><i class="dot"></i>Compare places</span>
+        <h2>Income and home values, side by side</h2>
+        <p class="sub">Pick the places to compare. Both charts share the same years, so you can read income and home value for the same year straight down.</p></section>
+      <div class="panel"><div class="window compare">
+        <div class="pills" role="group" aria-label="Places to compare">${COMPARE.map((p) => `<button class="pill" data-cmp="${p.id}" aria-pressed="${compareOn.has(p.id)}">${swatch(p.color, p.dash)}${esc(p.label)}</button>`).join("")}</div>
+        <div class="stack" id="stack"></div>
+        <p class="hint">Solid lines: counties, California and the US (ACS 1-year, no 2020 estimate). Dashed lines: cities (ACS 5-year averages, so each point covers the five years ending that year).</p>
+      </div></div></div>`;
+  }
+  function graphFrame(g) {
+    return `<figure class="window graph${TALL.has(g.file) ? " tall" : ""}">${g.title ? `<h3>${esc(g.title)}</h3>` : ""}
+      <div class="img"><img src="${esc(g.file)}" alt="${esc(g.caption || g.title || g.file)}" loading="lazy"></div>
+      ${g.caption ? `<figcaption class="caption">${esc(g.caption)}</figcaption>` : ""}</figure>`;
+  }
+  function questionSection(q, i) {
+    const text = answers[q.answer] || "";
+    return `<div class="block"><section class="intro" id="q${i + 1}">
+        <div class="tagrow"><span class="tag"><i class="dot"></i>${esc(q.label)}</span>
+          <a class="btn small" href="${editUrl(q.answer)}" target="_blank" rel="noopener">${pencil}Edit answer</a></div>
+        <h2>${esc(q.question)}</h2>
+        ${text.trim() ? `<div class="prose">${markdown(text)}</div>` : `<p class="empty">No answer written yet.</p>`}
+      </section>
+      ${q.graphs.length ? `<div class="panel"><div class="graphs">${q.graphs.map(graphFrame).join("")}</div></div>` : ""}</div>`;
+  }
+  function sidenav() {
+    const link = (id, inner) => `<a href="#${id}" data-sec="${id}">${inner}</a>`;
+    return `<nav class="sidenav" aria-label="Page sections"><div class="side-label">On this page</div>
+      ${link("overview", "Overview")}${link("compare", "Compare places")}<div class="rule"></div>
+      ${page.questions.map((q, i) => link(`q${i + 1}`, `<span class="n">${i + 1}</span>Question ${i + 1}<i class="st ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}" title="${esc(STATUS[q.status] || "")}"></i>`)).join("")}
+      <div class="rule"></div>${link("graphs", "Graphs")}${link("data", "Data")}</nav>`;
+  }
+  function render() {
+    document.getElementById("app").innerHTML = `<div class="page">
+      <div class="topwrap"><div class="topbar"><a class="brand" href="#overview"><span class="brand-mark">${houseIcon}</span>Central Coast Housing</a>
+        <a class="btn" href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil}Edit on GitHub</a></div></div>
+      <div class="layout">${sidenav()}<main class="main">
+        ${overview()}${compareSection()}
+        ${page.questions.map(questionSection).join("")}
+        <div class="block"><section class="intro" id="graphs"><span class="tag"><i class="dot"></i>Graphs</span>
+          <h2>${esc(page.graphsTitle)}</h2>${page.graphsIntro ? `<p class="sub">${esc(page.graphsIntro)}</p>` : ""}</section>
+          <div class="panel"><div class="graphs">${page.graphs.map(graphFrame).join("")}</div></div></div>
+        <section class="intro wide" id="data"><div class="tagrow"><span class="tag"><i class="dot"></i>Data</span>
+            <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
+          <h2>Sources and assumptions</h2><div class="prose">${markdown(notes)}</div></section>
+        <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research.</span>
+          <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Source on GitHub</a></footer>
+      </main></div></div>`;
+    drawOverview(); drawCompare(); updateActive();
+  }
+
+  function updateActive() {
+    const links = document.querySelectorAll(".sidenav a");
+    let current = "overview";
+    for (const a of links) { const el = document.getElementById(a.dataset.sec); if (el && el.getBoundingClientRect().top <= 120) current = a.dataset.sec; }
+    if (links.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = links[links.length - 1].dataset.sec;
+    links.forEach((a) => a.setAttribute("aria-current", String(a.dataset.sec === current)));
+  }
+  let ticking = false;
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; updateActive(); }); } }, { passive: true });
+  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawOverview(); drawCompare(); }, 120); });
+
+  document.addEventListener("change", (e) => {
+    if (e.target.id === "metric") { metric = e.target.value; drawOverview(); }
+    if (e.target.id === "side-place") { side = e.target.value; document.getElementById("side").innerHTML = sidePanel(); }
+  });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button.pill");
+    if (!b) return;
+    const set = b.dataset.ov ? overviewOn : compareOn, key = b.dataset.ov || b.dataset.cmp;
+    if (set.has(key) && set.size > 1) set.delete(key); else set.add(key);
+    b.setAttribute("aria-pressed", String(set.has(key)));
+    b.dataset.ov ? drawOverview() : drawCompare();
+  });
+
+  const getText = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p + " " + r.status); return r.text(); });
+  (async () => {
+    try {
+      const [pageText, dataText] = await Promise.all([getText("content/page.json"), getText("data/places.json")]);
+      page = JSON.parse(pageText); DATA = JSON.parse(dataText);
+      const files = [...page.questions.map((q) => q.answer), page.notes];
+      const texts = await Promise.all(files.map((f) => getText(f).catch(() => "")));
+      files.forEach((f, i) => { answers[f] = texts[i]; });
+      notes = answers[page.notes];
+      document.title = page.title;
+      render();
+      if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    } catch (err) {
+      document.getElementById("app").innerHTML = `<div class="page"><p class="notice">The page couldn’t load its content (${esc(err.message)}). If you opened this file straight from your computer, view it through the website or a local web server instead.</p></div>`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

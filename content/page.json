@@ -1,0 +1,42 @@
+{
+  "title": "Central Coast Housing Affordability",
+  "subtitle": "How home values compare with household incomes in Santa Barbara, Ventura and San Luis Obispo, measured against California and the United States.",
+  "questions": [
+    {
+      "label": "Research question 1",
+      "status": "draft",
+      "question": "How has the ratio of median house prices to the median income changed in Santa Barbara from 2015 to 2025? How affordable is Santa Barbara compared to the rest of California?",
+      "answer": "content/q1.md",
+      "graphs": [
+        {"file": "q1_zillow_vs_census.png", "caption": "Santa Barbara County and California price-to-income ratios, 2015–2025: Zillow market values (dashed) and Census owner-estimated values (solid)."},
+        {"file": "q1_ratio_trend_2015_2025.png", "caption": "Census ratios for Santa Barbara County, California and the US, with growth in home value and income since 2015 (2015 = 100)."},
+        {"file": "q1_california_county_ranking.png", "caption": "All 58 California counties ranked by price-to-income ratio, ACS 2020–2024."}
+      ]
+    },
+    {
+      "label": "Research question 2",
+      "status": "not-started",
+      "question": "In the Santa Barbara housing market, what do people care about, what will people pay more for, and how are new house construction rules affecting prices?",
+      "answer": "content/q2.md",
+      "graphs": []
+    },
+    {
+      "label": "Research question 3",
+      "status": "not-started",
+      "question": "What factors affect a hedonic price model in Santa Barbara, and which houses does it undervalue and overvalue? What factors create under- and overvaluation in house prices?",
+      "answer": "content/q3.md",
+      "graphs": []
+    }
+  ],
+  "graphsTitle": "Supporting graphs",
+  "graphsIntro": "County graphs use ACS 1-year estimates for 2010–2025. City graphs use ACS 5-year estimates for 2010–2024.",
+  "graphs": [
+    {"file": "income_and_home_value_by_year_counties.png", "title": "Counties · Income and home value over time", "caption": "Median household income (left axis) and median home value (right axis)."},
+    {"file": "price_to_income_ratio_counties.png", "title": "Counties · Price-to-income ratio", "caption": "Median home value divided by median household income."},
+    {"file": "monthly_cost_of_median_home_counties.png", "title": "Counties · Monthly cost of the median home", "caption": "Monthly payment on the 2025 median home, split into loan, property tax and insurance."},
+    {"file": "income_and_home_value_by_year_cities.png", "title": "Cities · Income and home value over time", "caption": "Median household income (left axis) and median home value (right axis)."},
+    {"file": "price_to_income_ratio_cities.png", "title": "Cities · Price-to-income ratio", "caption": "Median home value divided by median household income."},
+    {"file": "monthly_cost_of_median_home_cities.png", "title": "Cities · Monthly cost of the median home", "caption": "Monthly payment on the 2024 median home, split into loan, property tax and insurance."}
+  ],
+  "notes": "content/notes.md"
+}

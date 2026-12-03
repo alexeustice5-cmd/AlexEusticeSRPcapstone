@@ -1,0 +1,6 @@
+- Source: U.S. Census Bureau, American Community Survey. Median household income is table B19013; median value of owner-occupied homes is table B25077. Dollars are not adjusted for inflation.
+- Counties use 1-year estimates for 2010–2025; the Census released no standard 1-year estimates for 2020. Cities use 5-year estimates for 2010–2024, because San Luis Obispo city has fewer than 65,000 people. A 5-year “2024” value averages 2020–2024. The county ranking uses 2020–2024 5-year estimates, which cover all 58 counties.
+- Zillow figures are the Zillow Home Value Index (all homes, middle price tier, smoothed and seasonally adjusted) from Zillow Research, averaged over each calendar year, divided by the same Census median household income.
+- Every estimate has a margin of error. Single-county 1-year figures can move by several thousand dollars from sampling alone.
+- San Luis Obispo city’s income likely understates working households because Cal Poly students living off campus count as low-income households.
+- Monthly payment assumes a 6.5% 30-year fixed mortgage, 20% down (no mortgage insurance), property tax of 1.1% in California and 0.9% nationally, and insurance at 0.35% of home value per year. No HOA fees.
