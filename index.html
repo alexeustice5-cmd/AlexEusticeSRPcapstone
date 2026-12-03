@@ -10,18 +10,20 @@
 /* Layout: left section nav + marketing-style sections. Each = pill label, tight headline, grey subtext, then an app window on a soft gradient panel with halftone dots. */
 :root {
   --bg: #ffffff; --panel-a: #e8eefb; --panel-b: #f6f7f9; --dots: #d9ef3c; --window: #ffffff; --sunken: #f4f5f7;
-  --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #2a59d6; --chip: #ffffff; --done: #157f3b;
+  --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #2a59d6; --chip: #ffffff; --done: #157f3b; --warn: #b4501c;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c;
   --shadow: 0 1px 2px rgba(20, 24, 35, .05), 0 8px 24px rgba(20, 24, 35, .06);
   --font: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-head: "Inter Tight", "Inter", -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0f1115; --panel-a: #17213a; --panel-b: #14171d; --dots: #8a9a1e; --window: #181b21; --sunken: #1f232b;
-    --fg: #eceef2; --muted: #a2a8b6; --faint: #747b8a; --line: #2a2f38; --accent: #7ea2ff; --chip: #1f232b; --done: #4cc27a;
+    --fg: #eceef2; --muted: #a2a8b6; --faint: #747b8a; --line: #2a2f38; --accent: #7ea2ff; --chip: #1f232b; --done: #4cc27a; --warn: #f08a5d;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+    --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
   }
 }
@@ -34,28 +36,31 @@ img { max-width: 100%; }
 a { color: var(--accent); }
 .num { font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button, select { font: inherit; color: inherit; }
+button, select, input { font: inherit; color: inherit; }
 
 .page { max-width: 1360px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right, 0px)) 80px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 32px; }
 .topwrap { position: sticky; top: 0; z-index: 5; background: var(--bg); padding-block: 12px 8px; }
-.topbar { display: flex; align-items: center; gap: 12px; }
+.topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; margin-right: auto; color: var(--fg); text-decoration: none; }
 .brand-mark { width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; background: var(--window); }
-.btn { border: 1px solid var(--line); background: var(--window); color: var(--fg); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn { border: 1px solid var(--line); background: var(--window); color: var(--fg); border-radius: 999px; padding: 6px 14px; font-weight: 500; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .btn:hover { background: var(--sunken); }
 .btn.small { padding: 3px 10px; font-size: 12.5px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--window); }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 4px 11px; font-size: 13px; font-weight: 500; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--sunken); color: var(--fg); }
 
 .layout { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 44px; }
 .main { display: grid; gap: 96px; min-width: 0; }
 .block { display: grid; gap: 28px; min-width: 0; }
-.sidenav { position: sticky; top: 76px; align-self: start; display: grid; gap: 2px; }
-.sidenav .side-label { font-size: 12px; color: var(--faint); font-weight: 500; padding: 0 10px 6px; }
-.sidenav a { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color .15s, color .15s; }
+.sidenav { position: sticky; top: 76px; align-self: start; display: grid; gap: 1px; max-height: calc(100vh - 90px); overflow-y: auto; }
+.sidenav .side-label { font-size: 12px; color: var(--faint); font-weight: 500; padding: 8px 10px 4px; }
+.sidenav a { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; transition: background-color .15s, color .15s; }
 .sidenav a:hover, .sidenav a[aria-current="true"] { background: var(--sunken); color: var(--fg); }
 .sidenav .n { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; font-size: 11px; flex: none; background: var(--window); }
 .sidenav .st { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: var(--line); flex: none; }
 .sidenav .st.draft { background: var(--accent); } .sidenav .st.done { background: var(--done); }
-.sidenav .rule { height: 1px; background: var(--line); margin: 8px 10px; }
+.sidenav .rule { height: 1px; background: var(--line); margin: 6px 10px; }
 @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .sidenav { display: none; } }
 
 .intro { display: grid; gap: 14px; max-width: 720px; scroll-margin-top: 72px; }
@@ -69,10 +74,11 @@ h2 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.06; letter-spacing: -0.
 h3 { font-size: 16px; letter-spacing: -0.01em; font-weight: 600; }
 h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--font); }
 .sub { color: var(--muted); font-size: 17px; max-width: 62ch; margin: 0; }
-.prose { display: grid; gap: 10px; color: var(--muted); font-size: 16px; max-width: 70ch; }
+.prose { display: grid; gap: 10px; color: var(--muted); font-size: 16px; max-width: 72ch; }
 .prose p { margin: 0; }
 .prose ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .prose strong, .prose h3 { color: var(--fg); }
+.prose h3 { margin-top: 12px; }
 .empty { color: var(--faint); font-style: italic; margin: 0; }
 
 .panel { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(16px, 4vw, 44px); background: linear-gradient(135deg, var(--panel-a), var(--panel-b) 60%); }
@@ -93,8 +99,18 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .tabs a:first-child { color: var(--fg); border-color: var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
 .win-body { padding: 16px; display: grid; gap: 16px; }
 
+.findings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 1100px) { .findings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .findings { grid-template-columns: 1fr; } }
+.finding { padding: 16px; display: grid; gap: 4px; align-content: start; }
+.finding .label { color: var(--muted); font-size: 13px; }
+.finding .big { font-family: var(--font-head); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+.finding .delta { font-size: 13px; color: var(--muted); }
+.finding .delta b { color: var(--fg); font-weight: 600; }
+
 .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
 .chart-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chart-head .grow { margin-right: auto; }
 .select { border: 1px solid var(--line); border-radius: 8px; background: var(--chip); padding: 3px 8px; font-size: 13px; }
 .pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .chart-head .pills { margin-left: auto; }
@@ -103,9 +119,12 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .pill svg { flex: none; }
 .pill[aria-pressed="false"] { color: var(--faint); }
 .pill[aria-pressed="false"] .dot, .pill[aria-pressed="false"] svg { opacity: .3; }
+.dl { display: inline-flex; gap: 4px; }
+.dl button, .dl a { border: 1px solid var(--line); background: var(--chip); color: var(--muted); border-radius: 7px; padding: 2px 8px; font-size: 12px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.dl button:hover, .dl a:hover { color: var(--fg); background: var(--sunken); }
 .plot { position: relative; }
 .plot svg { display: block; width: 100%; }
-.plot text { fill: var(--faint); font-size: 11px; font-family: var(--font); }
+.plot text, .donut text, .bars text { fill: var(--faint); font-size: 11px; font-family: var(--font); }
 .tip { position: absolute; top: 8px; pointer-events: none; background: var(--window); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); padding: 8px 10px; font-size: 12.5px; z-index: 2; }
 .tip table { border-collapse: collapse; }
 .tip th { text-align: right; font-weight: 500; color: var(--faint); font-size: 11.5px; padding: 0 0 4px 12px; }
@@ -113,11 +132,14 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .tip td { padding: 2px 0 2px 12px; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tip td:first-child { padding-left: 0; text-align: left; font-weight: 400; color: var(--muted); }
 .tip .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.tip .note { color: var(--faint); font-size: 11.5px; padding-top: 4px; }
 
-.compare { padding: 18px; display: grid; gap: 16px; }
-.compare .hint { color: var(--faint); font-size: 12.5px; }
+.tool { padding: 18px; display: grid; gap: 16px; }
+.tool .hint { color: var(--faint); font-size: 12.5px; margin: 0; }
 .stack { position: relative; display: grid; gap: 6px; }
 .stack .plot + h4 { margin-top: 10px; }
+.stat-line { font-size: 14px; color: var(--muted); margin: 0; }
+.stat-line b { color: var(--fg); }
 
 .feed-head { background: var(--sunken); border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600; }
 .feed-head span { color: var(--muted); font-weight: 400; margin-left: 6px; }
@@ -140,8 +162,57 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .side-links a { color: var(--muted); text-decoration: none; font-size: 13.5px; padding: 4px 0; }
 .side-links a:hover { color: var(--fg); }
 
+/* California map */
+.mapgrid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .mapgrid { grid-template-columns: 1fr; } }
+.mapwrap { position: relative; max-width: 520px; width: 100%; margin: 0 auto; }
+.mapwrap svg { display: block; width: 100%; height: auto; }
+.mapwrap path { stroke: var(--window); stroke-width: .8; }
+.mapwrap path.ours { stroke: var(--fg); stroke-width: 1.1; stroke-dasharray: 3 2; }
+.mapwrap path.sb { stroke: var(--fg); stroke-width: 2.2; stroke-dasharray: none; }
+.mapwrap path.hot { stroke: var(--fg); stroke-width: 2; stroke-dasharray: none; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); align-items: center; margin-top: 10px; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.ranklist { max-height: 470px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.ranklist table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ranklist th { position: sticky; top: 0; background: var(--window); text-align: left; font-weight: 500; color: var(--faint); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.ranklist td { padding: 5px 10px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.ranklist td:last-child, .ranklist th:last-child { text-align: right; }
+.ranklist tr.ours td { font-weight: 600; background: var(--sunken); }
+
+/* Donuts, bars, calculator */
+.donuts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: end; }
+@media (max-width: 900px) { .donuts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .donuts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.donut { display: grid; gap: 4px; justify-items: center; text-align: center; font-size: 12.5px; }
+.donut svg { width: 100%; height: auto; display: block; }
+.donut .name { font-weight: 600; font-size: 13px; }
+.donut .meta { color: var(--muted); }
+.donut text.total { fill: var(--fg); font-size: 17px; font-weight: 700; font-family: var(--font-head); }
+.donut text.small { fill: var(--muted); font-size: 10.5px; }
+.keyrow { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); }
+.keyrow i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
+.bars text.lab { fill: var(--fg); font-size: 12px; }
+.bars text.val { fill: var(--fg); font-size: 12px; font-weight: 600; }
+.yearbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.yearbar input[type=range] { flex: 1 1 220px; accent-color: var(--accent); }
+.yearbar .yr { font-family: var(--font-head); font-size: 28px; font-weight: 700; min-width: 64px; font-variant-numeric: tabular-nums; }
+.calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
+.fields { display: grid; gap: 14px; }
+.field { display: grid; gap: 4px; }
+.field label { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
+.field label b { color: var(--fg); font-variant-numeric: tabular-nums; }
+.field input[type=range] { width: 100%; accent-color: var(--accent); }
+.result { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.result .donut { width: 100%; max-width: 240px; }
+.verdict { font-size: 14px; padding: 8px 12px; border-radius: 10px; background: var(--sunken); }
+.verdict.ok b { color: var(--done); } .verdict.bad b { color: var(--warn); }
+.kv.wide { width: 100%; text-align: left; }
+
 .graphs { display: grid; gap: 16px; }
 .graph { padding: 14px; display: grid; gap: 10px; margin: 0; }
+.graph .head { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .graph .img { background: #fff; border-radius: 10px; border: 1px solid var(--line); overflow-x: auto; }
 .graph img { display: block; width: 100%; min-width: 700px; height: auto; }
 .graph.tall img { min-width: 0; max-width: 620px; margin: 0 auto; }
@@ -149,6 +220,25 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .footer a { color: var(--muted); }
 .notice { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--sunken); margin-top: 40px; }
+
+/* Print / Save as PDF: light colors, no navigation or controls, keep figures whole. */
+@media print {
+  :root, :root:not([data-theme="light"]) {
+    --bg: #fff; --panel-a: #fff; --panel-b: #fff; --window: #fff; --sunken: #f4f5f7; --fg: #111; --muted: #444; --faint: #777; --line: #ddd; --accent: #2a59d6;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+    --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c; color-scheme: light;
+  }
+  @page { margin: 14mm; }
+  body { font-size: 11pt; }
+  .topwrap, .sidenav, .btn, .dl, .tip, .tabs, .yearbar input, .no-print { display: none !important; }
+  .layout { display: block; } .main { gap: 28px; }
+  .panel { padding: 0; background: none; border-radius: 0; } .panel::before, .panel::after { display: none; }
+  .window { box-shadow: none; }
+  .window, .graph, .finding, .card, .donut, .intro { break-inside: avoid; }
+  .ranklist { max-height: none; overflow: visible; }
+  .graph img { min-width: 0; }
+  a { color: inherit; text-decoration: none; }
+}
 </style>
 </head>
 <body>
@@ -157,47 +247,63 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 <script>
 (() => {
   // Where the content lives on GitHub (used for the "Edit" links).
-  const REPO = "alexeustice5-cmd/central-coast-housing";
+  const REPO = "alexeustice5-cmd/AlexEusticeSRPcapstone";
   const BRANCH = "main";
   const editUrl = (path) => `https://github.com/${REPO}/edit/${BRANCH}/${path}`;
 
+  // ---------- assumptions (also listed under Sources and methods) ----------
+  const ASSUME = { down: 0.20, years: 30, insurance: 0.0035, share: 0.28, taxCA: 0.011, taxUS: 0.009 };
+
   const AREAS = { sb: "--s1", ven: "--s2", slo: "--s3", ca: "--s4", us: "--s5" };
-  // Overview chart: counties + state + nation, ACS 1-year with Zillow.
   const OVERVIEW = [
     ["Santa Barbara County", "Santa Barbara", AREAS.sb], ["Ventura County", "Ventura", AREAS.ven],
     ["San Luis Obispo County", "San Luis Obispo", AREAS.slo], ["California", "California", AREAS.ca], ["United States", "United States", AREAS.us],
   ];
-  // Compare chart: every place, cities drawn dashed.
-  const COMPARE = [
-    { id: "sb-county", label: "Santa Barbara County", color: AREAS.sb, dash: false, src: ["oneYear", "Santa Barbara County"] },
-    { id: "sb-city", label: "Santa Barbara city", color: AREAS.sb, dash: true, src: ["fiveYear", "Santa Barbara (city)"] },
-    { id: "ven-county", label: "Ventura County", color: AREAS.ven, dash: false, src: ["oneYear", "Ventura County"] },
-    { id: "ven-city", label: "Ventura city", color: AREAS.ven, dash: true, src: ["fiveYear", "Ventura (city)"] },
-    { id: "slo-county", label: "San Luis Obispo County", color: AREAS.slo, dash: false, src: ["oneYear", "San Luis Obispo County"] },
-    { id: "slo-city", label: "San Luis Obispo city", color: AREAS.slo, dash: true, src: ["fiveYear", "San Luis Obispo (city)"] },
-    { id: "ca", label: "California", color: AREAS.ca, dash: false, src: ["oneYear", "California"] },
-    { id: "us", label: "United States", color: AREAS.us, dash: false, src: ["oneYear", "United States"] },
+  // Every place; cities use ACS 5-year and are drawn dashed.
+  const PLACES = [
+    { id: "sb-county", label: "Santa Barbara County", short: "Santa Barbara Co.", color: AREAS.sb, dash: false, src: ["oneYear", "Santa Barbara County"] },
+    { id: "sb-city", label: "Santa Barbara city", short: "Santa Barbara city", color: AREAS.sb, dash: true, src: ["fiveYear", "Santa Barbara (city)"] },
+    { id: "ven-county", label: "Ventura County", short: "Ventura Co.", color: AREAS.ven, dash: false, src: ["oneYear", "Ventura County"] },
+    { id: "ven-city", label: "Ventura city", short: "Ventura city", color: AREAS.ven, dash: true, src: ["fiveYear", "Ventura (city)"] },
+    { id: "slo-county", label: "San Luis Obispo County", short: "SLO Co.", color: AREAS.slo, dash: false, src: ["oneYear", "San Luis Obispo County"] },
+    { id: "slo-city", label: "San Luis Obispo city", short: "SLO city", color: AREAS.slo, dash: true, src: ["fiveYear", "San Luis Obispo (city)"] },
+    { id: "ca", label: "California", short: "California", color: AREAS.ca, dash: false, src: ["oneYear", "California"] },
+    { id: "us", label: "United States", short: "United States", color: AREAS.us, dash: false, src: ["oneYear", "United States"] },
   ];
+  const byId = Object.fromEntries(PLACES.map((p) => [p.id, p]));
+  const ONE_YEAR = PLACES.filter((p) => p.src[0] === "oneYear");
   const METRICS = {
-    zratio: { label: "Price ÷ income · Zillow", get: (r) => r[3] && r[3] / r[1], fmt: (v) => v.toFixed(1) + "×" },
-    cratio: { label: "Price ÷ income · Census", get: (r) => r[2] / r[1], fmt: (v) => v.toFixed(1) + "×" },
-    zvalue: { label: "Typical home value · Zillow", get: (r) => r[3], fmt: money },
-    cvalue: { label: "Median home value · Census", get: (r) => r[2], fmt: money },
-    income: { label: "Median household income", get: (r) => r[1], fmt: money },
+    zratio: { label: "Price ÷ income · Zillow", get: (r) => r.z && r.z / r.inc, ratio: true },
+    cratio: { label: "Price ÷ income · Census", get: (r) => r.val / r.inc, ratio: true },
+    zvalue: { label: "Typical home value · Zillow", get: (r) => r.z },
+    cvalue: { label: "Median home value · Census", get: (r) => r.val },
+    income: { label: "Median household income", get: (r) => r.inc },
   };
   const TALL = new Set(["q1_california_county_ranking.png"]);
   const STATUS = { "not-started": "Not started", draft: "Drafting", done: "Done" };
+  const COST_PARTS = [["Principal & interest", "--s1"], ["Property tax", "--s2"], ["Insurance", "--s3"], ["Mortgage insurance", "--s4"], ["HOA", "--s5"]];
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  let page, answers = {}, notes = "", DATA;
-  let metric = "zratio", side = "Santa Barbara County";
+  let page, answers = {}, notes = "", DATA, MAP;
+  let metric = "zratio", side = "Santa Barbara County", real = false, rentPlace = "sb-county", year = 2025, playing = null;
   const overviewOn = new Set(OVERVIEW.map((p) => p[0]));
   const compareOn = new Set(["sb-county", "sb-city", "ven-city", "slo-city", "ca"]);
+  const monthlyOn = new Set(OVERVIEW.map((p) => p[0]));
+  const affordOn = new Set(["sb-county", "ven-county", "slo-county", "ca", "us"]);
+  const calc = { price: 900000, income: 120000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, term: 30 };
+  const EXPORTS = {};
 
+  // ---------- formatting ----------
   function money(v) { return v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : "$" + Math.round(v / 1000) + "k"; }
-  const dollars = (v) => v == null ? "–" : "$" + Math.round(v).toLocaleString("en-US");
+  const dollars = (v) => v == null || isNaN(v) ? "–" : "$" + Math.round(v).toLocaleString("en-US");
+  const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : (v * 100).toFixed(d) + "%";
+  const times = (v) => v == null || isNaN(v) ? "–" : v.toFixed(1) + "×";
+  const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
-  // Small Markdown: paragraphs, "-" or "*" bullets, ### headings, **bold**, *italic*.
+  const inline = (s) => esc(s)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+  // Small Markdown: paragraphs, "-" or "*" bullets, ### headings, **bold**, *italic*, [links](https://...).
   function markdown(text) {
     const out = []; let list = null;
     const flush = () => { if (list) { out.push(`<ul>${list.join("")}</ul>`); list = null; } };
@@ -213,12 +319,49 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   const houseIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 7.2 8 2.8l5.5 4.4V13a.6.6 0 0 1-.6.6H9.6V10H6.4v3.6H3.1a.6.6 0 0 1-.6-.6V7.2Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
   const pencil = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3l7.5-7.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  const dlIcon = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M3 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const swatch = (color, dash) => `<svg width="18" height="8" aria-hidden="true"><line x1="1" y1="4" x2="17" y2="4" stroke="var(${color})" stroke-width="2.4" stroke-linecap="round" ${dash ? 'stroke-dasharray="4 3"' : ""}/></svg>`;
+  const dl = (id) => `<span class="dl"><button type="button" data-png="${id}" title="Download this chart as an image">${dlIcon}PNG</button><button type="button" data-csv="${id}" title="Download this chart's numbers">${dlIcon}CSV</button></span>`;
+
+  // ---------- data helpers ----------
+  const rowsOf = (p) => DATA[p.src[0]][p.src[1]] || [];
+  const rowAt = (p, y) => rowsOf(p).find((r) => r.y === y);
+  const BASE = 2025;  // inflation-adjusted figures are in BASE-year dollars (CPI-U yearly average)
+  const adj = (v, y) => v == null ? null : real && DATA.cpi[y] ? v * DATA.cpi[BASE] / DATA.cpi[y] : v;
+  const dollarNote = () => real ? `${BASE} dollars` : "dollars of each year";
+  const taxFor = (p) => p.id === "us" ? ASSUME.taxUS : ASSUME.taxCA;
+  const piFactor = (rate, years = ASSUME.years) => { const r = rate / 12, n = years * 12; return r ? r / (1 - Math.pow(1 + r, -n)) : 1 / n; };
+  // Monthly cost of buying a home at price v in year y, using that year's average mortgage rate.
+  function ownCost(v, y, tax) {
+    const rate = DATA.rates[y] / 100;
+    const pi = v * (1 - ASSUME.down) * piFactor(rate), t = v * tax / 12, ins = v * ASSUME.insurance / 12;
+    return { pi, tax: t, ins, total: pi + t + ins, rate };
+  }
+  // Share of households earning at least x, from ACS income brackets (B19001).
+  // Straight line within each bracket; Pareto tail above $200k fitted to the $150-200k and $200k+ brackets.
+  const EDGES = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100, 125, 150, 200].map((k) => k * 1000);
+  function shareAbove(hh, x) {
+    if (!hh || hh.some((v) => v == null) || !hh[0]) return null;
+    const c = hh.slice(1); let above = 0;
+    for (let i = 0; i < 15; i++) {
+      const lo = EDGES[i], hi = EDGES[i + 1];
+      if (x <= lo) above += c[i]; else if (x < hi) above += c[i] * (hi - x) / (hi - lo);
+    }
+    const n200 = c[15], n150 = c[14] + n200;
+    if (x <= 200000) above += n200;
+    else if (n200 > 0) { const a = Math.min(3, Math.max(1, Math.log(n150 / n200) / Math.log(4 / 3))); above += n200 * Math.pow(x / 200000, -a); }
+    return above / hh[0];
+  }
+  function affordability(p, r) {
+    const cost = ownCost(r.val, r.y, taxFor(p));
+    const need = cost.total * 12 / ASSUME.share;
+    return { need, share: shareAbove(r.hh, need), cost };
+  }
 
   // ---------- generic line chart ----------
   function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))); const n = raw / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
-  function lineChart({ width, height, series, x0, x1, tick, gap }) {
-    const pad = { l: 52, r: 14, t: 10, b: 24 };
+  function lineChart({ width, height, series, x0, x1, tick, gap, every }) {
+    const pad = { l: 54, r: 14, t: 10, b: 24 };
     const vals = series.flatMap((s) => s.pts.map((q) => q[1])).filter((v) => v != null);
     const max = vals.length ? Math.max(...vals) : 1;
     const step = niceStep(max / 5), top = Math.ceil(max / step) * step;
@@ -229,103 +372,410 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
       g += `<line x1="${pad.l}" x2="${width - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>`;
       g += `<text x="${pad.l - 8}" y="${Y(v) + 4}" text-anchor="end">${esc(tick(v))}</text>`;
     }
-    const every = width < 560 ? 4 : 2;
-    for (let y = x0; y <= x1; y++) {
+    every ||= (x1 - x0 > 18 ? (width < 560 ? 8 : 4) : (width < 560 ? 4 : 2));
+    for (let y = Math.ceil(x0); y <= x1; y++) {
       g += `<line x1="${X(y)}" x2="${X(y)}" y1="${pad.t}" y2="${height - pad.b}" stroke="var(--line)" stroke-opacity=".5"/>`;
-      if ((y - x0) % every === 0) g += `<text x="${X(y)}" y="${height - 6}" text-anchor="middle">${y}</text>`;
+      if ((y - Math.ceil(x0)) % every === 0) g += `<text x="${X(y)}" y="${height - 6}" text-anchor="middle">${y}</text>`;
     }
     if (gap) {
       g += `<rect x="${X(2019.6)}" y="${pad.t}" width="${X(2020.4) - X(2019.6)}" height="${height - pad.t - pad.b}" fill="var(--sunken)"/>`;
       g += `<text x="${X(2020)}" y="${pad.t + 13}" text-anchor="middle">no 2020</text>`;
     }
     for (const s of series) {
-      const pts = s.pts.filter((q) => q[1] != null);
+      const pts = s.pts.filter((q) => q[1] != null), maxGap = (s.step || 1) * 1.5;
       const segs = [[]];
-      pts.forEach((q, i) => { if (i && q[0] - pts[i - 1][0] > 1) segs.push([]); segs[segs.length - 1].push(q); });
+      pts.forEach((q, i) => { if (i && q[0] - pts[i - 1][0] > maxGap) segs.push([]); segs[segs.length - 1].push(q); });
       for (const seg of segs) if (seg.length) g += `<path d="${seg.map((q, i) => (i ? "L" : "M") + X(q[0]).toFixed(1) + " " + Y(q[1]).toFixed(1)).join("")}" fill="none" stroke="var(${s.color})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
       const last = pts[pts.length - 1];
       if (last) g += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="var(${s.color})" stroke="var(--window)" stroke-width="2"/>`;
     }
     g += `<line class="cross" x1="0" x2="0" y1="${pad.t}" y2="${height - pad.b}" stroke="var(--faint)" stroke-dasharray="3 3" visibility="hidden"/>`;
-    return { svg: `<svg viewBox="0 0 ${width} ${height}" height="${height}">${g}</svg>`, X, pad, width };
+    return { svg: `<svg viewBox="0 0 ${width} ${height}" height="${height}" role="img">${g}</svg>`, X, pad, width, x0, x1 };
   }
-  // Hover: one crosshair through every chart in `host`, one tooltip.
-  function hover(host, chart, x0, x1, rowsFor) {
+  // Hover: one crosshair through every chart in `host`, one tooltip. `snap` rounds the pointer to a data x.
+  function hover(host, chart, snap, rowsFor) {
     const tip = host.querySelector(".tip"), svgs = [...host.querySelectorAll("svg")];
-    const move = (e) => {
+    const leave = () => { tip.hidden = true; svgs.forEach((s) => s.querySelector(".cross")?.setAttribute("visibility", "hidden")); };
+    host.onpointermove = (e) => {
       const r = svgs[0].getBoundingClientRect(), px = (e.clientX - r.left) * (chart.width / r.width);
       if (px < chart.pad.l - 10 || px > chart.width - chart.pad.r + 10) return leave();
-      const year = Math.min(x1, Math.max(x0, Math.round(x0 + (px - chart.pad.l) / (chart.width - chart.pad.l - chart.pad.r) * (x1 - x0))));
-      const html = rowsFor(year);
+      const raw = chart.x0 + (px - chart.pad.l) / (chart.width - chart.pad.l - chart.pad.r) * (chart.x1 - chart.x0);
+      const x = snap(Math.min(chart.x1, Math.max(chart.x0, raw)));
+      const html = rowsFor(x);
       if (!html) return leave();
-      svgs.forEach((s) => { const c = s.querySelector(".cross"); c.setAttribute("x1", chart.X(year)); c.setAttribute("x2", chart.X(year)); c.setAttribute("visibility", "visible"); });
+      svgs.forEach((s) => { const c = s.querySelector(".cross"); if (!c) return; c.setAttribute("x1", chart.X(x)); c.setAttribute("x2", chart.X(x)); c.setAttribute("visibility", "visible"); });
       tip.innerHTML = html; tip.hidden = false;
-      const left = chart.X(year) * (r.width / chart.width), hr = host.getBoundingClientRect();
-      const offset = r.left - hr.left;
+      const left = chart.X(x) * (r.width / chart.width), offset = r.left - host.getBoundingClientRect().left;
       tip.style.left = Math.max(0, left > r.width / 2 ? offset + left - tip.offsetWidth - 12 : offset + left + 12) + "px";
     };
-    const leave = () => { tip.hidden = true; svgs.forEach((s) => s.querySelector(".cross").setAttribute("visibility", "hidden")); };
-    host.onpointermove = move; host.onpointerleave = leave;
+    host.onpointerleave = leave;
   }
+  const tipTable = (head, cols, rows, note) => `<table><tr><th>${head}</th>${cols.map((c) => `<th>${c}</th>`).join("")}</tr>${rows.join("")}</table>${note ? `<div class="note">${note}</div>` : ""}`;
+
+  // ---------- donut ----------
+  function donutSvg(parts, size, center, sub) {
+    const total = parts.reduce((s, p) => s + p[1], 0), r = size / 2 - 12, C = 2 * Math.PI * r, mid = size / 2;
+    let off = 0, g = `<circle cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="var(--sunken)" stroke-width="16"/>`;
+    for (const [color, v] of parts) {
+      if (!v) continue;
+      const len = v / total * C;
+      g += `<circle cx="${mid}" cy="${mid}" r="${r}" fill="none" stroke="var(${color})" stroke-width="16" stroke-dasharray="${Math.max(0, len - 1.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${mid} ${mid})"/>`;
+      off += len;
+    }
+    g += `<text class="total" x="${mid}" y="${mid + 2}" text-anchor="middle">${esc(center)}</text>`;
+    if (sub) g += `<text class="small" x="${mid}" y="${mid + 18}" text-anchor="middle">${esc(sub)}</text>`;
+    return `<svg viewBox="0 0 ${size} ${size}" style="max-width:${size}px" role="img">${g}</svg>`;
+  }
+
+  // ---------- downloads ----------
+  function csvText(rows) { return rows.map((r) => r.map((c) => { const s = c == null ? "" : String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\n"); }
+  function save(name, blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+  // Copy an on-page SVG with its theme colors written in, so it draws the same on a canvas.
+  function standalone(svg) {
+    const clone = svg.cloneNode(true), cs = getComputedStyle(document.documentElement);
+    const res = (s) => s.replace(/var\((--[\w-]+)\)/g, (_, n) => cs.getPropertyValue(n).trim());
+    const src = [...svg.querySelectorAll("text, path")], dst = [...clone.querySelectorAll("text, path")];
+    src.forEach((t, i) => {
+      const s = getComputedStyle(t), d = dst[i];
+      if (t.tagName === "text") { d.setAttribute("fill", s.fill); d.setAttribute("font-size", s.fontSize); d.setAttribute("font-weight", s.fontWeight); d.setAttribute("font-family", "Inter, Helvetica, Arial, sans-serif"); }
+      else { d.setAttribute("fill", s.fill); d.setAttribute("stroke", s.stroke); d.setAttribute("stroke-width", s.strokeWidth); if (s.strokeDasharray && s.strokeDasharray !== "none") d.setAttribute("stroke-dasharray", s.strokeDasharray); }
+    });
+    clone.querySelectorAll(".cross").forEach((e) => e.remove());
+    [clone, ...clone.querySelectorAll("*")].forEach((el) => { for (const a of ["fill", "stroke"]) { const v = el.getAttribute(a); if (v && v.includes("var(")) el.setAttribute(a, res(v)); } });
+    const vb = svg.viewBox.baseVal;
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg"); clone.setAttribute("width", vb.width); clone.setAttribute("height", vb.height); clone.removeAttribute("style");
+    return { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(clone)), w: vb.width, h: vb.height };
+  }
+  async function exportPng(id) {
+    const ex = EXPORTS[id]; if (!ex) return;
+    const parts = ex.parts().map((p) => ({ label: p.label, ...standalone(p.svg) }));
+    const cols = ex.cols || 1, cellW = Math.max(...parts.map((p) => p.w)), label = 22, gapY = 14, pad = 24, title = 50;
+    const rows = []; for (let i = 0; i < parts.length; i += cols) rows.push(parts.slice(i, i + cols));
+    const rowH = rows.map((r) => Math.max(...r.map((p) => p.h + (p.label ? label : 0))));
+    const W = Math.max(560, pad * 2 + cellW * cols + 16 * (cols - 1)), H = pad * 2 + title + rowH.reduce((a, b) => a + b + gapY, 0) + 14;
+    const scale = 2, canvas = document.createElement("canvas"); canvas.width = W * scale; canvas.height = H * scale;
+    const ctx = canvas.getContext("2d"), cs = getComputedStyle(document.documentElement), col = (n) => cs.getPropertyValue(n).trim();
+    ctx.scale(scale, scale);
+    ctx.fillStyle = col("--window") || "#fff"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = col("--fg"); ctx.font = "600 17px Inter, Helvetica, Arial, sans-serif"; ctx.fillText(ex.title(), pad, pad + 16);
+    ctx.fillStyle = col("--muted"); ctx.font = "12px Inter, Helvetica, Arial, sans-serif"; ctx.fillText(ex.subtitle ? ex.subtitle() : "", pad, pad + 36);
+    let y = pad + title;
+    const x0 = (W - (cellW * cols + 16 * (cols - 1))) / 2;
+    for (let ri = 0; ri < rows.length; ri++) {
+      for (let ci = 0; ci < rows[ri].length; ci++) {
+        const p = rows[ri][ci], x = (cols > 1 ? x0 : pad) + ci * (cellW + 16) + (cols > 1 ? (cellW - p.w) / 2 : 0);
+        let yy = y;
+        if (p.label) { ctx.fillStyle = col("--muted"); ctx.font = "600 12.5px Inter, Helvetica, Arial, sans-serif"; ctx.textAlign = cols > 1 ? "center" : "left"; ctx.fillText(p.label, cols > 1 ? x + p.w / 2 : x, yy + 14); ctx.textAlign = "left"; yy += label; }
+        const img = new Image(); img.src = p.src; await img.decode(); ctx.drawImage(img, x, yy, p.w, p.h);
+      }
+      y += rowH[ri] + gapY;
+    }
+    ctx.fillStyle = col("--faint"); ctx.font = "11px Inter, Helvetica, Arial, sans-serif";
+    ctx.fillText("Sources: U.S. Census Bureau ACS; Zillow Research; Freddie Mac and BLS via FRED. " + location.host + location.pathname, pad, H - pad + 8);
+    canvas.toBlob((b) => save(ex.file + ".png", b), "image/png");
+  }
+  const exportCsv = (id) => { const ex = EXPORTS[id]; if (ex) save(ex.file + ".csv", new Blob([csvText(ex.csv())], { type: "text/csv" })); };
 
   // ---------- overview chart ----------
   function drawOverview() {
     const host = document.getElementById("plot");
     if (!host) return;
     const m = METRICS[metric], rows = DATA.oneYear;
-    const years = rows["California"].map((r) => r[0]), x0 = years[0], x1 = years[years.length - 1];
-    const series = OVERVIEW.filter((p) => overviewOn.has(p[0])).map((p) => ({ color: p[2], pts: rows[p[0]].map((r) => [r[0], m.get(r) || null]) }));
-    const tick = (v) => m.fmt === money ? money(v) : (+v.toFixed(1)) + "×";
-    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, series, x0, x1, tick, gap: true });
+    const val = (r) => { const v = m.get(r); return v ? (m.ratio ? v : adj(v, r.y)) : null; };
+    const years = rows["California"].map((r) => r.y), x0 = years[0], x1 = years[years.length - 1];
+    const on = OVERVIEW.filter((p) => overviewOn.has(p[0]));
+    const series = on.map((p) => ({ color: p[2], pts: rows[p[0]].map((r) => [r.y, val(r)]) }));
+    const fmt = m.ratio ? times : money;
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, series, x0, x1, tick: m.ratio ? (v) => (+v.toFixed(1)) + "×" : money, gap: true });
     host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
-    hover(host, c, x0, x1, (year) => {
-      const list = OVERVIEW.filter((p) => overviewOn.has(p[0])).map((p) => { const r = rows[p[0]].find((q) => q[0] === year); return r && m.get(r) ? [p, m.get(r)] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+    hover(host, c, Math.round, (y) => {
+      const list = on.map((p) => { const r = rows[p[0]].find((q) => q.y === y); return r && val(r) ? [p, val(r)] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
       if (!list.length) return "";
-      return `<table><tr><th colspan="2">${year}</th></tr>${list.map(([p, v]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${esc(m.fmt(v))}</td></tr>`).join("")}</table>`;
+      return tipTable(y, [], list.map(([p, v]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${esc(fmt(v))}</td></tr>`));
     });
+    EXPORTS.overview = { file: "affordability_" + metric, title: () => m.label, subtitle: () => m.ratio ? "ACS 1-year; no 2020 estimate" : `ACS 1-year / Zillow, ${dollarNote()}`,
+      parts: () => [{ svg: host.querySelector("svg") }],
+      csv: () => [["year", ...on.map((p) => p[0])], ...years.map((y) => [y, ...on.map((p) => { const r = rows[p[0]].find((q) => q.y === y); const v = r && val(r); return v ? (m.ratio ? v.toFixed(2) : Math.round(v)) : ""; })])] };
   }
 
-  // ---------- compare: stacked income + home value ----------
-  function compareRows(p) { return DATA[p.src[0]][p.src[1]] || []; }
+  // ---------- compare: stacked income, home value, ratio, mortgage rate ----------
   function drawCompare() {
     const host = document.getElementById("stack");
     if (!host) return;
-    const chosen = COMPARE.filter((p) => compareOn.has(p.id));
-    const all = chosen.flatMap((p) => compareRows(p).map((r) => r[0]));
+    const chosen = PLACES.filter((p) => compareOn.has(p.id));
+    const all = chosen.flatMap((p) => rowsOf(p).map((r) => r.y));
     const x0 = Math.min(...all, 2010), x1 = Math.max(...all, 2025);
     const width = Math.max(320, host.clientWidth);
     const gap = chosen.some((p) => p.src[0] === "oneYear");
-    const mk = (col, h) => lineChart({ width, height: h, x0, x1, gap, tick: money,
-      series: chosen.map((p) => ({ color: p.color, dash: p.dash, pts: compareRows(p).map((r) => [r[0], r[col]]) })) });
-    const inc = mk(1, 220), val = mk(2, 260);
+    const mk = (get, h, tick) => lineChart({ width, height: h, x0, x1, gap, tick,
+      series: chosen.map((p) => ({ color: p.color, dash: p.dash, pts: rowsOf(p).map((r) => [r.y, get(r)]) })) });
+    const inc = mk((r) => adj(r.inc, r.y), 210, money), val = mk((r) => adj(r.val, r.y), 240, money);
+    const ratio = mk((r) => r.val / r.inc, 200, (v) => (+v.toFixed(1)) + "×");
+    const years = []; for (let y = x0; y <= x1; y++) years.push(y);
+    const rate = lineChart({ width, height: 150, x0, x1, tick: (v) => (+v.toFixed(1)) + "%", series: [{ color: "--fg", pts: years.map((y) => [y, DATA.rates[y] ?? null]) }] });
     host.innerHTML = `<h4>Median household income</h4><div class="plot">${inc.svg}</div>
-      <h4>Median home value · Census</h4><div class="plot">${val.svg}</div><div class="tip" hidden></div>`;
-    hover(host, inc, x0, x1, (year) => {
-      const list = chosen.map((p) => [p, compareRows(p).find((r) => r[0] === year)]).filter(([, r]) => r).sort((a, b) => b[1][2] - a[1][2]);
+      <h4>Median home value · Census</h4><div class="plot">${val.svg}</div>
+      <h4>Price ÷ income · Census</h4><div class="plot">${ratio.svg}</div>
+      <h4>30-year fixed mortgage rate · U.S. average</h4><div class="plot">${rate.svg}</div><div class="tip" hidden></div>`;
+    hover(host, inc, Math.round, (y) => {
+      const list = chosen.map((p) => [p, rowAt(p, y)]).filter(([, r]) => r).sort((a, b) => b[1].val / b[1].inc - a[1].val / a[1].inc);
       if (!list.length) return "";
-      return `<table><tr><th>${year}</th><th>Income</th><th>Home value</th></tr>${list.map(([p, r]) =>
-        `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${dollars(r[1])}</td><td>${dollars(r[2])}</td></tr>`).join("")}</table>`;
+      return tipTable(y, ["Income", "Home value", "Ratio"], list.map(([p, r]) =>
+        `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${dollars(adj(r.inc, y))}</td><td>${dollars(adj(r.val, y))}</td><td>${times(r.val / r.inc)}</td></tr>`),
+        DATA.rates[y] ? `30-year mortgage rate: ${DATA.rates[y].toFixed(2)}%` : "");
     });
+    const plots = [...host.querySelectorAll(".plot svg")], labels = [...host.querySelectorAll("h4")].map((h) => h.textContent);
+    EXPORTS.compare = { file: "compare_places", title: () => "Compare places: " + chosen.map((p) => p.short).join(", "), subtitle: () => `Census ACS (counties 1-year; cities 5-year, dashed), ${dollarNote()}`,
+      parts: () => plots.map((svg, i) => ({ label: labels[i], svg })),
+      csv: () => [["year", "place", "survey", "median_household_income", "median_home_value", "price_to_income", "mortgage_rate_30yr", "dollars"],
+        ...chosen.flatMap((p) => rowsOf(p).map((r) => [r.y, p.label, p.src[0] === "oneYear" ? "ACS 1-year" : "ACS 5-year", Math.round(adj(r.inc, r.y)), Math.round(adj(r.val, r.y)), (r.val / r.inc).toFixed(2), DATA.rates[r.y], dollarNote()]))] };
   }
 
-  // ---------- page ----------
+  // ---------- monthly Zillow ----------
+  function monthlySeries(place) {
+    const m = DATA.monthly[place]; if (!m) return [];
+    const [sy, sm] = m.start.split("-").map(Number);
+    return m.v.map((v, i) => { const t = sy * 12 + (sm - 1) + i, yy = Math.floor(t / 12), mm = t % 12; return [yy + mm / 12, adj(v, yy), `${yy}-${String(mm + 1).padStart(2, "0")}`]; });
+  }
+  const monthName = (key) => { const [yy, mm] = key.split("-"); return `${MONTHS[+mm - 1]} ${yy}`; };
+  function drawMonthly() {
+    const host = document.getElementById("monthly-plot");
+    if (!host) return;
+    const on = OVERVIEW.filter((p) => monthlyOn.has(p[0]));
+    const series = on.map((p) => ({ color: p[2], step: 1 / 12, pts: monthlySeries(p[0]) }));
+    const allX = series.flatMap((s) => s.pts.map((q) => q[0]));
+    const x0 = Math.floor(Math.min(...allX)), x1 = Math.max(...allX);
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 300, series, x0, x1, tick: money });
+    host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
+    hover(host, c, (v) => Math.round(v * 12) / 12, (x) => {
+      const list = on.map((p, i) => [p, series[i].pts.find((q) => Math.abs(q[0] - x) < 1e-6)]).filter(([, q]) => q).sort((a, b) => b[1][1] - a[1][1]);
+      if (!list.length) return "";
+      return tipTable(monthName(list[0][1][2]), [], list.map(([p, q]) => `<tr><td><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</td><td>${dollars(q[1])}</td></tr>`));
+    });
+    const sb = monthlySeries("Santa Barbara County"), lastSb = sb[sb.length - 1], peak = sb.reduce((a, b) => b[1] > a[1] ? b : a, sb[0]);
+    document.getElementById("monthly-stat").innerHTML = `Santa Barbara County, ${monthName(lastSb[2])}: <b>${dollars(lastSb[1])}</b>. ` +
+      (peak === lastSb ? "That is the highest value on record." : `Highest: <b>${dollars(peak[1])}</b> in ${monthName(peak[2])} (${signed(lastSb[1] / peak[1] - 1)} since).`);
+    EXPORTS.monthly = { file: "zillow_home_values_monthly", title: () => "Typical home value by month · Zillow ZHVI", subtitle: () => `All homes, middle tier, smoothed and seasonally adjusted, ${dollarNote()}`,
+      parts: () => [{ svg: host.querySelector("svg") }],
+      csv: () => { const maps = on.map((p) => new Map(monthlySeries(p[0]).map((q) => [q[2], q[1]]))); const months = [...new Set(maps.flatMap((m) => [...m.keys()]))].sort();
+        return [["month", ...on.map((p) => p[0]), "dollars"], ...months.map((mo) => [mo, ...maps.map((m) => m.has(mo) ? Math.round(m.get(mo)) : ""), dollarNote()])]; } };
+  }
+
+  // ---------- California map ----------
+  const BINS = [5, 6, 7, 8, 9];
+  const binOf = (v) => { let i = 0; while (i < BINS.length && v >= BINS[i]) i++; return i; };
+  const OURS = { "Santa Barbara County": "ours sb", "Ventura County": "ours", "San Luis Obispo County": "ours" };
+  function mapSection() {
+    const ranked = MAP.counties.filter((c) => c.income).map((c) => ({ ...c, ratio: c.value / c.income })).sort((a, b) => b.ratio - a.ratio);
+    ranked.forEach((c, i) => { c.rank = i + 1; });
+    const byName = Object.fromEntries(ranked.map((c) => [c.name, c]));
+    // outlined counties go last so their borders sit on top
+    const order = MAP.counties.map((c, i) => [c, i]).sort((a, b) => (OURS[a[0].name] ? 1 : 0) - (OURS[b[0].name] ? 1 : 0) || (a[0].name === "Santa Barbara County") - (b[0].name === "Santa Barbara County"));
+    const paths = order.map(([c, i]) => { const r = byName[c.name];
+      return `<path data-i="${i}" class="${OURS[c.name] || ""}" d="${c.d}" fill="var(${r ? "--m" + (binOf(r.ratio) + 1) : "--sunken"})"/>`; }).join("");
+    const legend = [`under ${BINS[0]}×`, ...BINS.slice(0, -1).map((b, i) => `${b}–${BINS[i + 1]}×`), `${BINS[BINS.length - 1]}× and up`]
+      .map((t, i) => `<span><i style="background:var(--m${i + 1})"></i>${t}</span>`).join("");
+    const st = MAP.state, sbc = byName["Santa Barbara County"];
+    return { ranked, html: `<div class="block"><section class="intro" id="map">
+        <span class="tag"><i class="dot"></i>California map</span>
+        <h2>Price-to-income ratio in all 58 counties</h2>
+        <p class="sub">Deeper blue means less affordable. Santa Barbara County has the bold outline; Ventura and San Luis Obispo have dashed outlines. Hover over a county for its numbers.</p></section>
+      <div class="panel"><div class="window tool">
+        <div class="chart-head"><h3 class="grow">Median home value ÷ median household income, ACS ${esc(MAP.years)}</h3>${dl("map")}</div>
+        <p class="stat-line">Santa Barbara County ranks <b>${sbc.rank} of ${ranked.length}</b> at <b>${times(sbc.ratio)}</b>. California overall: <b>${times(st.value / st.income)}</b>.</p>
+        <div class="mapgrid">
+          <div><div class="mapwrap" id="mapwrap"><svg viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="Map of California counties shaded by price-to-income ratio">${paths}</svg><div class="tip" hidden></div></div>
+            <div class="legend">${legend}</div></div>
+          <div class="ranklist"><table><thead><tr><th>#</th><th>County</th><th>Ratio</th></tr></thead><tbody>
+            ${ranked.map((c) => `<tr class="${OURS[c.name] ? "ours" : ""}"><td>${c.rank}</td><td>${esc(c.name.replace(" County", ""))}</td><td>${times(c.ratio)}</td></tr>`).join("")}</tbody></table></div>
+        </div>
+        <p class="hint">ACS 5-year estimates (${esc(MAP.years)}) so every county, including small ones, has data. County outlines: U.S. Census Bureau cartographic boundary files.</p>
+      </div></div></div>` };
+  }
+  function wireMap(ranked) {
+    const wrap = document.getElementById("mapwrap"); if (!wrap) return;
+    const tip = wrap.querySelector(".tip"), byName = Object.fromEntries(ranked.map((c) => [c.name, c]));
+    let hot = null;
+    wrap.onpointermove = (e) => {
+      const el = e.target.closest("path");
+      if (hot && hot !== el) hot.classList.remove("hot");
+      if (!el) { tip.hidden = true; return; }
+      hot = el; el.classList.add("hot");
+      const c = MAP.counties[+el.dataset.i], r = byName[c.name];
+      tip.innerHTML = r ? tipTable(esc(c.name), [], [`<tr><td>Price ÷ income</td><td>${times(r.ratio)}</td></tr>`, `<tr><td>Rank in California</td><td>${r.rank} of ${ranked.length}</td></tr>`,
+        `<tr><td>Median home value</td><td>${dollars(r.value)}</td></tr>`, `<tr><td>Median household income</td><td>${dollars(r.income)}</td></tr>`]) : esc(c.name);
+      tip.hidden = false;
+      const b = wrap.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+      tip.style.left = Math.max(0, Math.min(x > b.width / 2 ? x - tip.offsetWidth - 14 : x + 14, b.width - tip.offsetWidth)) + "px";
+      tip.style.top = Math.max(0, y - 20) + "px";
+    };
+    wrap.onpointerleave = () => { tip.hidden = true; hot?.classList.remove("hot"); };
+    EXPORTS.map = { file: "california_county_price_to_income", title: () => `Price ÷ income by California county, ACS ${MAP.years}`, subtitle: () => "Deeper blue = less affordable · bold outline: Santa Barbara County",
+      parts: () => [{ svg: wrap.querySelector("svg") }],
+      csv: () => [["rank", "county", "median_household_income", "median_home_value", "price_to_income"], ...ranked.map((c) => [c.rank, c.name, c.income, c.value, c.ratio.toFixed(2)])] };
+  }
+
+  // ---------- rent or buy ----------
+  function drawRent() {
+    const host = document.getElementById("rent-plot");
+    if (!host) return;
+    const p = byId[rentPlace], tax = taxFor(p);
+    const pts = rowsOf(p).filter((r) => r.rent && DATA.rates[r.y]).map((r) => ({ y: r.y, rent: adj(r.rent, r.y), own: adj(ownCost(r.val, r.y, tax).total, r.y), rate: DATA.rates[r.y] }));
+    const x0 = Math.min(2010, ...pts.map((q) => q.y)), x1 = Math.max(2025, ...pts.map((q) => q.y));
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, x0, x1, gap: p.src[0] === "oneYear", tick: (v) => "$" + Math.round(v).toLocaleString("en-US"),
+      series: [{ color: "--s1", pts: pts.map((q) => [q.y, q.own]) }, { color: "--s2", pts: pts.map((q) => [q.y, q.rent]) }] });
+    host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
+    hover(host, c, Math.round, (y) => { const q = pts.find((v) => v.y === y); if (!q) return "";
+      return tipTable(y, [], [`<tr><td>${swatch("--s1")} Own the median home</td><td>${dollars(q.own)}/mo</td></tr>`, `<tr><td>${swatch("--s2")} Median rent</td><td>${dollars(q.rent)}/mo</td></tr>`,
+        `<tr><td>Owning costs</td><td>${(q.own / q.rent).toFixed(1)}× rent</td></tr>`], `Mortgage rate ${q.rate.toFixed(2)}%, ${ASSUME.down * 100}% down`); });
+    const last = pts[pts.length - 1], first = pts[0];
+    document.getElementById("rent-stat").innerHTML = last ? `${esc(p.label)}, ${last.y}: owning the median home costs about <b>${dollars(last.own)}</b> a month, <b>${(last.own / last.rent).toFixed(1)}×</b> the median rent of <b>${dollars(last.rent)}</b>. In ${first.y} it was ${(first.own / first.rent).toFixed(1)}×.` : "";
+    EXPORTS.rent = { file: "rent_vs_own_" + p.id, title: () => `Rent or buy · ${p.label}`, subtitle: () => `Blue: monthly cost of owning the median home · orange: median gross rent · ${dollarNote()}`,
+      parts: () => [{ svg: host.querySelector("svg") }],
+      csv: () => [["year", "place", "median_gross_rent", "monthly_cost_to_own_median_home", "own_to_rent", "mortgage_rate", "dollars"], ...pts.map((q) => [q.y, p.label, Math.round(q.rent), Math.round(q.own), (q.own / q.rent).toFixed(2), q.rate, dollarNote()])] };
+  }
+
+  // ---------- who can afford ----------
+  function drawAfford() {
+    const host = document.getElementById("afford-plot");
+    if (!host) return;
+    const chosen = PLACES.filter((p) => affordOn.has(p.id));
+    const data = chosen.map((p) => [p, rowsOf(p).filter((r) => DATA.rates[r.y]).map((r) => ({ y: r.y, ...affordability(p, r) })).filter((q) => q.share != null)]);
+    const c = lineChart({ width: Math.max(320, host.clientWidth), height: 290, x0: 2010, x1: 2025, gap: chosen.some((p) => p.src[0] === "oneYear"), tick: (v) => Math.round(v * 100) + "%",
+      series: data.map(([p, q]) => ({ color: p.color, dash: p.dash, pts: q.map((v) => [v.y, v.share]) })) });
+    host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
+    hover(host, c, Math.round, (y) => {
+      const list = data.map(([p, q]) => [p, q.find((v) => v.y === y)]).filter(([, v]) => v).sort((a, b) => b[1].share - a[1].share);
+      if (!list.length) return "";
+      return tipTable(y, ["Can afford", "Income needed"], list.map(([p, v]) => `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${pct(v.share)}</td><td>${dollars(adj(v.need, y))}</td></tr>`), DATA.rates[y] ? `Mortgage rate ${DATA.rates[y].toFixed(2)}%` : "");
+    });
+    EXPORTS.afford = { file: "share_who_can_afford_median_home", title: () => "Share of households who can afford the median home", subtitle: () => `${ASSUME.down * 100}% down, that year's 30-year rate, housing ≤ ${ASSUME.share * 100}% of income`,
+      parts: () => [{ svg: host.querySelector("svg") }],
+      csv: () => [["year", "place", "median_home_value", "mortgage_rate", "monthly_cost", "income_needed", "share_of_households_who_can_afford", "dollars"],
+        ...data.flatMap(([p, q]) => q.map((v) => { const r = rowAt(p, v.y); return [v.y, p.label, Math.round(adj(r.val, v.y)), DATA.rates[v.y], Math.round(adj(v.cost.total, v.y)), Math.round(adj(v.need, v.y)), v.share.toFixed(3), dollarNote()]; }))] };
+  }
+
+  // ---------- year by year ----------
+  function drawYears() {
+    const host = document.getElementById("years-body");
+    if (!host) return;
+    document.getElementById("year-label").textContent = year;
+    const rate = DATA.rates[year];
+    const items = ONE_YEAR.map((p) => [p, rowAt(p, year)]).filter(([, r]) => r);
+    if (!items.length) {
+      host.innerHTML = `<p class="empty">The Census released no standard 1-year estimates for ${year} because of the pandemic. Move the slider to another year.</p>`;
+      EXPORTS.years = null; return;
+    }
+    const maxTotal = Math.max(...ONE_YEAR.flatMap((p) => rowsOf(p).filter((r) => DATA.rates[r.y]).map((r) => adj(ownCost(r.val, r.y, taxFor(p)).total, r.y))));
+    const donuts = items.map(([p, r]) => {
+      const c = ownCost(r.val, year, taxFor(p)), tot = adj(c.total, year), shareInc = c.total * 12 / r.inc;
+      const size = Math.round(100 + 60 * Math.sqrt(tot / maxTotal));  // ring grows with cost so years compare at a glance
+      return `<div class="donut">${donutSvg([["--s1", c.pi], ["--s2", c.tax], ["--s3", c.ins]], size, dollars(tot), "per month")}
+        <div class="name">${esc(p.short)}</div><div class="meta">${dollars(adj(r.val, year))} home · ${pct(shareInc)} of income</div></div>`;
+    }).join("");
+    const ranked = items.map(([p, r]) => [p, r.val / r.inc]).sort((a, b) => b[1] - a[1]);
+    const W = Math.min(720, Math.max(320, host.clientWidth)), rowH = 30, labW = 150, maxR = Math.max(...ONE_YEAR.flatMap((p) => rowsOf(p).map((r) => r.val / r.inc)));
+    const bars = ranked.map(([p, v], i) => { const w = (W - labW - 60) * v / maxR, y = i * rowH;
+      return `<text class="lab" x="0" y="${y + 19}">${i + 1}. ${esc(p.short)}</text><rect x="${labW}" y="${y + 6}" width="${w.toFixed(1)}" height="18" rx="4" fill="var(${p.color})"/><text class="val" x="${labW + w + 8}" y="${y + 19}">${times(v)}</text>`; }).join("");
+    host.innerHTML = `<div class="keyrow">${COST_PARTS.slice(0, 3).map(([n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}<span>· Mortgage rate ${rate ? rate.toFixed(2) + "%" : "–"}, ${ASSUME.down * 100}% down</span></div>
+      <div class="donuts">${donuts}</div>
+      <h4>Ranking · median home value ÷ median household income, ${year}</h4>
+      <div class="bars"><svg viewBox="0 0 ${W} ${ranked.length * rowH}" role="img" style="width:100%;max-width:${W}px">${bars}</svg></div>`;
+    EXPORTS.years = { file: "monthly_cost_and_ranking_" + year, cols: items.length, title: () => `Monthly cost of the median home, ${year}`, subtitle: () => `Rate ${rate ? rate.toFixed(2) : "–"}%, ${ASSUME.down * 100}% down · blue: principal & interest · orange: property tax · green: insurance · ${dollarNote()}`,
+      parts: () => [...host.querySelectorAll(".donut svg")].map((svg, i) => ({ label: items[i][0].short, svg })),
+      csv: () => [["year", "place", "median_home_value", "median_income", "mortgage_rate", "principal_interest", "property_tax", "insurance", "monthly_total", "share_of_income", "price_to_income", "dollars"],
+        ...items.map(([p, r]) => { const c = ownCost(r.val, year, taxFor(p)); return [year, p.label, Math.round(adj(r.val, year)), Math.round(adj(r.inc, year)), rate, Math.round(adj(c.pi, year)), Math.round(adj(c.tax, year)), Math.round(adj(c.ins, year)), Math.round(adj(c.total, year)), (c.total * 12 / r.inc).toFixed(3), (r.val / r.inc).toFixed(2), dollarNote()]; })] };
+  }
+  function setYear(y) { year = y; const s = document.getElementById("year"); if (s) s.value = y; drawYears(); }
+  function stopPlay() { if (playing) { clearInterval(playing); playing = null; } const b = document.getElementById("play"); if (b) b.textContent = "▶ Play"; }
+  function togglePlay() {
+    if (playing) return stopPlay();
+    if (year >= 2025) setYear(2010);
+    document.getElementById("play").textContent = "❚❚ Pause";
+    playing = setInterval(() => { if (year >= 2025) return stopPlay(); setYear(year + 1 === 2020 ? 2021 : year + 1); }, 900);
+  }
+
+  // ---------- calculator ----------
+  const FIELDS = [
+    ["price", "Home price", 100000, 3000000, 10000, dollars],
+    ["income", "Household income (yearly)", 20000, 600000, 1000, dollars],
+    ["down", "Down payment", 0, 50, 1, (v) => v + "%"],
+    ["rate", "Mortgage rate", 2, 10, 0.05, (v) => (+v).toFixed(2) + "%"],
+    ["tax", "Property tax (per year)", 0.5, 2, 0.05, (v) => (+v).toFixed(2) + "%"],
+    ["ins", "Home insurance (per year)", 0.1, 1.5, 0.05, (v) => (+v).toFixed(2) + "%"],
+    ["hoa", "HOA fees (per month)", 0, 1000, 25, dollars],
+  ];
+  function calcResult() {
+    const loan = calc.price * (1 - calc.down / 100), f = piFactor(calc.rate / 100, calc.term), pmiRate = calc.down < 20 ? 0.005 : 0;
+    const pi = loan * f, tax = calc.price * calc.tax / 100 / 12, ins = calc.price * calc.ins / 100 / 12, pmi = loan * pmiRate / 12, hoa = +calc.hoa;
+    const total = pi + tax + ins + pmi + hoa, share = total * 12 / calc.income;
+    const perDollar = (1 - calc.down / 100) * (f + pmiRate / 12) + (calc.tax + calc.ins) / 100 / 12;
+    const maxPrice = Math.max(0, (calc.income * ASSUME.share / 12 - hoa) / perDollar);
+    return { pi, tax, ins, pmi, hoa, total, share, maxPrice, loan, need: total * 12 / ASSUME.share };
+  }
+  function drawCalc() {
+    const host = document.getElementById("calc-out"); if (!host) return;
+    const r = calcResult(), ok = r.share <= ASSUME.share;
+    const parts = [["--s1", r.pi], ["--s2", r.tax], ["--s3", r.ins], ["--s4", r.pmi], ["--s5", r.hoa]];
+    host.innerHTML = `<div class="donut">${donutSvg(parts, 220, dollars(r.total), "per month")}</div>
+      <div class="keyrow" style="justify-content:center">${COST_PARTS.map(([n, c], i) => parts[i][1] ? `<span><i style="background:var(${c})"></i>${n} ${dollars(parts[i][1])}</span>` : "").join("")}</div>
+      <div class="verdict ${ok ? "ok" : "bad"}">Housing would take <b>${pct(r.share)}</b> of income: ${ok ? "within" : "above"} the ${ASSUME.share * 100}% guideline.</div>
+      <dl class="kv num wide">
+        <div><dt>Loan amount</dt><dd>${dollars(r.loan)}</dd></div>
+        <div><dt>Cash for the down payment</dt><dd>${dollars(calc.price - r.loan)}</dd></div>
+        <div><dt>Income needed for this home</dt><dd>${dollars(r.need)}</dd></div>
+        <div><dt>Most you could pay at this income</dt><dd>${dollars(r.maxPrice)}</dd></div>
+      </dl>`;
+    FIELDS.forEach(([k, , , , , f]) => { const b = document.getElementById("cv-" + k); if (b) b.textContent = f(calc[k]); });
+    EXPORTS.calc = { file: "affordability_calculator", title: () => `Monthly cost of a ${dollars(calc.price)} home`, subtitle: () => `${calc.down}% down, ${(+calc.rate).toFixed(2)}% for ${calc.term} years · income ${dollars(calc.income)} → ${pct(r.share)} of income`,
+      parts: () => [{ svg: host.querySelector(".donut svg") }],
+      csv: () => [["item", "value"], ["home_price", calc.price], ["household_income", calc.income], ["down_payment_pct", calc.down], ["mortgage_rate_pct", calc.rate], ["loan_years", calc.term],
+        ["property_tax_pct", calc.tax], ["insurance_pct", calc.ins], ["hoa_monthly", calc.hoa], ["principal_interest", Math.round(r.pi)], ["property_tax_monthly", Math.round(r.tax)], ["insurance_monthly", Math.round(r.ins)],
+        ["mortgage_insurance_monthly", Math.round(r.pmi)], ["total_monthly", Math.round(r.total)], ["share_of_income", r.share.toFixed(3)], ["income_needed_28pct", Math.round(r.need)], ["max_price_28pct", Math.round(r.maxPrice)]] };
+  }
+  function presetCalc(id) {
+    const p = byId[id], rows = rowsOf(p), r = rows[rows.length - 1];
+    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, term: 30 });
+    FIELDS.forEach(([k]) => { const el = document.getElementById("cf-" + k); if (el) el.value = calc[k]; });
+    document.getElementById("cf-term").value = calc.term;
+    document.getElementById("calc-from").textContent = `Filled in with ${p.label}'s ${r.y} Census medians and the ${r.y} average mortgage rate.`;
+    drawCalc();
+  }
+
+  // ---------- key findings ----------
+  function findings() {
+    const sb = byId["sb-county"], rows = rowsOf(sb), last = rows[rows.length - 1], base = rows.find((r) => r.y === 2015);
+    const ms = monthlySeries("Santa Barbara County"), mLast = ms[ms.length - 1], mBase = ms.find((q) => q[2] === "2015-01");
+    const aNow = affordability(sb, last), aThen = affordability(sb, base);
+    const caNow = affordability(byId.ca, rowAt(byId.ca, last.y));
+    const card = (label, big, delta) => `<div class="window finding"><div class="label">${label}</div><div class="big num">${big}</div><div class="delta">${delta}</div></div>`;
+    return `<div class="findings">
+      ${card(`Typical home value, ${monthName(mLast[2])}`, dollars(mLast[1]), `<b>${signed(mLast[1] / mBase[1] - 1)}</b> since January 2015 · Zillow`)}
+      ${card(`Median household income, ${last.y}`, dollars(adj(last.inc, last.y)), `<b>${signed(adj(last.inc, last.y) / adj(base.inc, 2015) - 1)}</b> since 2015 · Census`)}
+      ${card(`Home price ÷ income, ${last.y}`, times(last.z / last.inc), `Zillow value ÷ Census income · <b>${times(base.z / base.inc)}</b> in 2015`)}
+      ${card(`Households who could afford the median home, ${last.y}`, pct(aNow.share), `<b>${pct(aThen.share)}</b> in 2015 · California now <b>${pct(caNow.share)}</b>`)}
+    </div>`;
+  }
+
+  // ---------- page sections ----------
   function overview() {
-    const qs = page.questions, d = DATA.oneYear[side], last = d[d.length - 1];
-    const first = d.find((r) => r[3]) || d[0];
+    const qs = page.questions;
     return `<div class="block"><section class="intro" id="overview">
-        <span class="tag"><i class="dot"></i>SRP 2 · Housing research</span>
+        <span class="tag"><i class="dot"></i>SRP capstone · Housing research</span>
         <h1>${esc(page.title)}</h1><p class="sub">${esc(page.subtitle)}</p></section>
+      <div><h4 style="margin-bottom:10px">Key findings · Santa Barbara County${real ? ` · ${BASE} dollars` : ""}</h4>${findings()}</div>
       <div class="panel"><div class="app">
         <div class="window">
           <div class="win-head"><div class="avatar">${houseIcon}</div>
             <div><div class="win-title">Central Coast counties</div><div class="win-sub">Santa Barbara · Ventura · San Luis Obispo, California</div></div></div>
-          <nav class="tabs" aria-label="Sections"><a href="#overview">Overview</a><a href="#compare">Compare places</a>
-            ${qs.map((q, i) => `<a href="#q${i + 1}">Question ${i + 1}</a>`).join("")}<a href="#graphs">Graphs</a><a href="#data">Data</a></nav>
+          <nav class="tabs" aria-label="Sections"><a href="#overview">Overview</a>${EXPLORE.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}
+            ${qs.map((q, i) => `<a href="#q${i + 1}">Question ${i + 1}</a>`).join("")}<a href="#methods">Methods</a></nav>
           <div class="win-body">
             <div class="card">
               <div class="chart-head"><h3>Affordability</h3>
                 <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}</option>`).join("")}</select>
-                <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-ov="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
+                ${dl("overview")}
+                <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-set="ov" data-key="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
               </div>
               <div class="plot" id="plot"></div>
             </div>
@@ -338,32 +788,72 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
       </div></div></div>`;
   }
   function sidePanel() {
-    const d = DATA.oneYear[side], last = d[d.length - 1], first = d.find((r) => r[3]) || d[0];
-    const zr = (r) => r[3] / r[1], cr = (r) => r[2] / r[1];
+    const d = DATA.oneYear[side], last = d[d.length - 1], first = d.find((r) => r.z) || d[0];
     return `<select class="select" id="side-place" aria-label="Place">${OVERVIEW.map((p) => `<option${p[0] === side ? " selected" : ""}>${esc(p[0])}</option>`).join("")}</select>
-      <div><div class="label">Typical home value · Zillow ${last[0]}</div><div class="big num">${dollars(last[3])}</div></div>
+      <div><div class="label">Typical home value · Zillow ${last.y}</div><div class="big num">${dollars(adj(last.z, last.y))}</div></div>
       <dl class="kv num">
-        <div><dt>Median household income</dt><dd>${dollars(last[1])}</dd></div>
-        <div><dt>Median home value · Census</dt><dd>${dollars(last[2])}</dd></div>
-        <div><dt>Price ÷ income · Zillow</dt><dd>${zr(last).toFixed(1)}×</dd></div>
-        <div><dt>Price ÷ income · Census</dt><dd>${cr(last).toFixed(1)}×</dd></div>
-        <div><dt>Zillow ratio in ${first[0]}</dt><dd>${zr(first).toFixed(1)}×</dd></div>
+        <div><dt>Median household income</dt><dd>${dollars(adj(last.inc, last.y))}</dd></div>
+        <div><dt>Median home value · Census</dt><dd>${dollars(adj(last.val, last.y))}</dd></div>
+        <div><dt>Median rent</dt><dd>${dollars(adj(last.rent, last.y))}/mo</dd></div>
+        <div><dt>Price ÷ income · Zillow</dt><dd>${times(last.z / last.inc)}</dd></div>
+        <div><dt>Price ÷ income · Census</dt><dd>${times(last.val / last.inc)}</dd></div>
+        <div><dt>Zillow ratio in ${first.y}</dt><dd>${times(first.z / first.inc)}</dd></div>
       </dl>
-      <div class="side-links"><a href="#compare">› Compare places</a><a href="#graphs">› Supporting graphs</a><a href="#data">› Sources and assumptions</a></div>`;
+      <div class="side-links"><a href="#compare">› Compare places</a><a href="#calculator">› Affordability calculator</a><a href="#methods">› Sources and methods</a></div>`;
+  }
+  const pillsFor = (set, name, on) => `<div class="pills" role="group" aria-label="${name}">${PLACES.map((p) => `<button class="pill" data-set="${set}" data-key="${p.id}" aria-pressed="${on.has(p.id)}">${swatch(p.color, p.dash)}${esc(p.label)}</button>`).join("")}</div>`;
+  function section(id, tag, title, sub, body) {
+    return `<div class="block"><section class="intro" id="${id}"><span class="tag"><i class="dot"></i>${tag}</span><h2>${title}</h2><p class="sub">${sub}</p></section>
+      <div class="panel"><div class="window tool">${body}</div></div></div>`;
   }
   function compareSection() {
-    return `<div class="block"><section class="intro" id="compare">
-        <span class="tag"><i class="dot"></i>Compare places</span>
-        <h2>Income and home values, side by side</h2>
-        <p class="sub">Pick the places to compare. Both charts share the same years, so you can read income and home value for the same year straight down.</p></section>
-      <div class="panel"><div class="window compare">
-        <div class="pills" role="group" aria-label="Places to compare">${COMPARE.map((p) => `<button class="pill" data-cmp="${p.id}" aria-pressed="${compareOn.has(p.id)}">${swatch(p.color, p.dash)}${esc(p.label)}</button>`).join("")}</div>
-        <div class="stack" id="stack"></div>
-        <p class="hint">Solid lines: counties, California and the US (ACS 1-year, no 2020 estimate). Dashed lines: cities (ACS 5-year averages, so each point covers the five years ending that year).</p>
-      </div></div></div>`;
+    return section("compare", "Compare places", "Income, home values and the ratio, stacked",
+      "Pick the places to compare. All four charts share the same years, so you can read straight down for any year. The mortgage rate at the bottom is the same for every place.",
+      `<div class="chart-head">${pillsFor("cmp", "Places to compare", compareOn)}<span class="grow"></span>${dl("compare")}</div><div class="stack" id="stack"></div>
+       <p class="hint">Solid lines: counties, California and the US (ACS 1-year, no 2020 estimate). Dashed lines: cities (ACS 5-year averages, so each point covers the five years ending that year).</p>`);
+  }
+  function monthlySection() {
+    return section("monthly", "By month", "Home values, month by month",
+      "Zillow’s typical home value for every month since 2000. Monthly data shows turning points, like the 2022 peak, that yearly averages smooth over.",
+      `<div class="chart-head"><div class="pills" style="margin:0">${OVERVIEW.map((p) => `<button class="pill" data-set="mo" data-key="${esc(p[0])}" aria-pressed="${monthlyOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div><span class="grow"></span>${dl("monthly")}</div>
+       <p class="stat-line" id="monthly-stat"></p><div class="plot" id="monthly-plot"></div>
+       <p class="hint">Zillow Home Value Index: all homes, middle price tier, smoothed and seasonally adjusted. Shown for counties, California and the US.</p>`);
+  }
+  function rentSection() {
+    return section("rent", "Rent or buy", "What renting costs compared with owning",
+      `Median monthly rent compared with the monthly cost of buying the median home that year: the loan at that year's average mortgage rate with ${ASSUME.down * 100}% down, plus property tax and insurance.`,
+      `<div class="chart-head"><select class="select" id="rent-place" aria-label="Place">${PLACES.map((p) => `<option value="${p.id}"${p.id === rentPlace ? " selected" : ""}>${esc(p.label)}</option>`).join("")}</select>
+         <span class="keyrow"><span><i style="background:var(--s1)"></i>Own the median home</span><span><i style="background:var(--s2)"></i>Median rent</span></span><span class="grow"></span>${dl("rent")}</div>
+       <p class="stat-line" id="rent-stat"></p><div class="plot" id="rent-plot"></div>
+       <p class="hint">Rent is the Census median gross rent (contract rent plus utilities) for all rented homes, which are often smaller than owned homes. The owning cost leaves out the down payment, maintenance and tax deductions.</p>`);
+  }
+  function affordSection() {
+    return section("afford", "Who can afford it", "Share of households that could buy the median home",
+      `A household “can afford” the median home if the monthly cost (${ASSUME.down * 100}% down, that year's 30-year rate, property tax and insurance) is no more than ${ASSUME.share * 100}% of its income. Shares come from the Census count of households in each income bracket.`,
+      `<div class="chart-head">${pillsFor("aff", "Places", affordOn)}<span class="grow"></span>${dl("afford")}</div><div class="plot" id="afford-plot"></div>
+       <p class="hint">This counts income only. Most buyers also need savings for the down payment, so the real share is lower. Shares above $200,000 of income are estimated with a standard curve fitted to the top two income brackets.</p>`);
+  }
+  function yearsSection() {
+    return section("years", "Year by year", "Drag through the years",
+      "Move the slider or press Play to see each place’s monthly cost of the median home and the price-to-income ranking change from 2010 to 2025. Larger rings mean higher monthly costs.",
+      `<div class="yearbar"><span class="yr" id="year-label">${year}</span><input type="range" id="year" min="2010" max="2025" step="1" value="${year}" aria-label="Year"><button class="btn small" id="play" type="button">▶ Play</button>${dl("years")}</div>
+       <div id="years-body" style="display:grid;gap:16px"></div>
+       <p class="hint">Counties, California and the US, ACS 1-year estimates. Each year uses that year's average mortgage rate.</p>`);
+  }
+  function calcSection() {
+    const presets = ["sb-county", "sb-city", "ven-county", "slo-county", "ca", "us"].map((id) => `<button class="btn small" type="button" data-preset="${id}">${esc(byId[id].short)}</button>`).join("");
+    return section("calculator", "Calculator", "Affordability calculator",
+      "Set a price, income, down payment and rate to see the monthly payment and whether it fits the 28% guideline. Or start from a place’s medians with the buttons.",
+      `<div class="chart-head"><span class="tagrow"><span class="hint">Start from:</span>${presets}</span><span class="grow"></span>${dl("calc")}</div>
+       <p class="hint" id="calc-from"></p>
+       <div class="calc"><div class="fields">
+         ${FIELDS.map(([k, label, min, max, step, f]) => `<div class="field"><label for="cf-${k}">${label}<b id="cv-${k}">${f(calc[k])}</b></label><input type="range" id="cf-${k}" data-calc="${k}" min="${min}" max="${max}" step="${step}" value="${calc[k]}"></div>`).join("")}
+         <div class="field"><label for="cf-term">Loan length</label><select class="select" id="cf-term"><option value="30"${calc.term == 30 ? " selected" : ""}>30 years</option><option value="15"${calc.term == 15 ? " selected" : ""}>15 years</option></select></div>
+         <p class="hint">With less than 20% down, lenders add mortgage insurance; this assumes 0.5% of the loan per year.</p>
+       </div><div class="result" id="calc-out"></div></div>`);
   }
   function graphFrame(g) {
-    return `<figure class="window graph${TALL.has(g.file) ? " tall" : ""}">${g.title ? `<h3>${esc(g.title)}</h3>` : ""}
+    return `<figure class="window graph${TALL.has(g.file) ? " tall" : ""}"><div class="head">${g.title ? `<h3>${esc(g.title)}</h3>` : "<span></span>"}<span class="dl"><a href="${esc(g.file)}" download>${dlIcon}PNG</a></span></div>
       <div class="img"><img src="${esc(g.file)}" alt="${esc(g.caption || g.title || g.file)}" loading="lazy"></div>
       ${g.caption ? `<figcaption class="caption">${esc(g.caption)}</figcaption>` : ""}</figure>`;
   }
@@ -377,31 +867,40 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
       </section>
       ${q.graphs.length ? `<div class="panel"><div class="graphs">${q.graphs.map(graphFrame).join("")}</div></div>` : ""}</div>`;
   }
+  const EXPLORE = [["compare", "Compare places"], ["monthly", "By month"], ["map", "California map"], ["rent", "Rent or buy"], ["afford", "Who can afford"], ["years", "Year by year"], ["calculator", "Calculator"]];
   function sidenav() {
     const link = (id, inner) => `<a href="#${id}" data-sec="${id}">${inner}</a>`;
-    return `<nav class="sidenav" aria-label="Page sections"><div class="side-label">On this page</div>
-      ${link("overview", "Overview")}${link("compare", "Compare places")}<div class="rule"></div>
+    return `<nav class="sidenav" aria-label="Page sections">
+      ${link("overview", "Overview")}<div class="side-label">Explore</div>${EXPLORE.map(([id, t]) => link(id, t)).join("")}
+      <div class="side-label">Research questions</div>
       ${page.questions.map((q, i) => link(`q${i + 1}`, `<span class="n">${i + 1}</span>Question ${i + 1}<i class="st ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}" title="${esc(STATUS[q.status] || "")}"></i>`)).join("")}
-      <div class="rule"></div>${link("graphs", "Graphs")}${link("data", "Data")}</nav>`;
+      <div class="rule"></div>${link("graphs", "Graphs")}${link("methods", "Sources and methods")}</nav>`;
   }
   function render() {
+    const y = window.scrollY;
+    stopPlay();
+    const map = mapSection();
     document.getElementById("app").innerHTML = `<div class="page">
       <div class="topwrap"><div class="topbar"><a class="brand" href="#overview"><span class="brand-mark">${houseIcon}</span>Central Coast Housing</a>
+        <span class="seg" role="group" aria-label="Dollar amounts"><button type="button" data-real="0" aria-pressed="${!real}" title="Dollars as reported each year">Nominal $</button><button type="button" data-real="1" aria-pressed="${real}" title="Adjusted for inflation with the Consumer Price Index">${BASE} $</button></span>
+        <button class="btn" type="button" id="print" title="Print, or choose Save as PDF">Print / PDF</button>
         <a class="btn" href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil}Edit on GitHub</a></div></div>
       <div class="layout">${sidenav()}<main class="main">
-        ${overview()}${compareSection()}
+        ${overview()}${compareSection()}${monthlySection()}${map.html}${rentSection()}${affordSection()}${yearsSection()}${calcSection()}
         ${page.questions.map(questionSection).join("")}
         <div class="block"><section class="intro" id="graphs"><span class="tag"><i class="dot"></i>Graphs</span>
           <h2>${esc(page.graphsTitle)}</h2>${page.graphsIntro ? `<p class="sub">${esc(page.graphsIntro)}</p>` : ""}</section>
           <div class="panel"><div class="graphs">${page.graphs.map(graphFrame).join("")}</div></div></div>
-        <section class="intro wide" id="data"><div class="tagrow"><span class="tag"><i class="dot"></i>Data</span>
+        <section class="intro wide" id="methods"><div class="tagrow"><span class="tag"><i class="dot"></i>Sources and methods</span>
             <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
-          <h2>Sources and assumptions</h2><div class="prose">${markdown(notes)}</div></section>
-        <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research.</span>
+          <h2>Sources and methods</h2><div class="prose">${markdown(notes)}</div></section>
+        <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research; Freddie Mac and the Bureau of Labor Statistics via FRED.</span>
           <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Source on GitHub</a></footer>
       </main></div></div>`;
-    drawOverview(); drawCompare(); updateActive();
+    drawAll(); wireMap(map.ranked); updateActive();
+    window.scrollTo({ top: y, behavior: "instant" });
   }
+  function drawAll() { drawOverview(); drawCompare(); drawMonthly(); drawRent(); drawAfford(); drawYears(); drawCalc(); }
 
   function updateActive() {
     const links = document.querySelectorAll(".sidenav a");
@@ -412,26 +911,43 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   let ticking = false;
   window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; updateActive(); }); } }, { passive: true });
-  let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawOverview(); drawCompare(); }, 120); });
+  let rt, lastW = window.innerWidth;
+  window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(drawAll, 120); });
 
   document.addEventListener("change", (e) => {
-    if (e.target.id === "metric") { metric = e.target.value; drawOverview(); }
-    if (e.target.id === "side-place") { side = e.target.value; document.getElementById("side").innerHTML = sidePanel(); }
+    const t = e.target;
+    if (t.id === "metric") { metric = t.value; drawOverview(); }
+    if (t.id === "side-place") { side = t.value; document.getElementById("side").innerHTML = sidePanel(); }
+    if (t.id === "rent-place") { rentPlace = t.value; drawRent(); }
+    if (t.id === "cf-term") { calc.term = +t.value; drawCalc(); }
   });
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.id === "year") { stopPlay(); setYear(+t.value); }
+    if (t.dataset.calc) { calc[t.dataset.calc] = +t.value; document.getElementById("calc-from").textContent = ""; drawCalc(); }
+  });
+  const SETS = { ov: [overviewOn, () => drawOverview()], cmp: [compareOn, () => drawCompare()], mo: [monthlyOn, () => drawMonthly()], aff: [affordOn, () => drawAfford()] };
   document.addEventListener("click", (e) => {
-    const b = e.target.closest("button.pill");
-    if (!b) return;
-    const set = b.dataset.ov ? overviewOn : compareOn, key = b.dataset.ov || b.dataset.cmp;
-    if (set.has(key) && set.size > 1) set.delete(key); else set.add(key);
-    b.setAttribute("aria-pressed", String(set.has(key)));
-    b.dataset.ov ? drawOverview() : drawCompare();
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.png) return exportPng(t.dataset.png);
+    if (t.dataset.csv) return exportCsv(t.dataset.csv);
+    if (t.dataset.preset) return presetCalc(t.dataset.preset);
+    if (t.dataset.real) { real = t.dataset.real === "1"; return render(); }
+    if (t.id === "print") return window.print();
+    if (t.id === "play") return togglePlay();
+    if (t.dataset.set) {
+      const [set, redraw] = SETS[t.dataset.set], key = t.dataset.key;
+      if (set.has(key) && set.size > 1) set.delete(key); else set.add(key);
+      t.setAttribute("aria-pressed", String(set.has(key)));
+      redraw();
+    }
   });
 
   const getText = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p + " " + r.status); return r.text(); });
   (async () => {
     try {
-      const [pageText, dataText] = await Promise.all([getText("content/page.json"), getText("data/places.json")]);
-      page = JSON.parse(pageText); DATA = JSON.parse(dataText);
+      const [pageText, dataText, mapText] = await Promise.all([getText("content/page.json"), getText("data/places.json"), getText("data/ca_map.json")]);
+      page = JSON.parse(pageText); DATA = JSON.parse(dataText); MAP = JSON.parse(mapText);
       const files = [...page.questions.map((q) => q.answer), page.notes];
       const texts = await Promise.all(files.map((f) => getText(f).catch(() => "")));
       files.forEach((f, i) => { answers[f] = texts[i]; });
@@ -440,6 +956,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
       render();
       if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
     } catch (err) {
+      console.error(err);
       document.getElementById("app").innerHTML = `<div class="page"><p class="notice">The page couldn’t load its content (${esc(err.message)}). If you opened this file straight from your computer, view it through the website or a local web server instead.</p></div>`;
     }
   })();
