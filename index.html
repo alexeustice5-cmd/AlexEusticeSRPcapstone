@@ -11,7 +11,7 @@
 :root {
   --bg: #ffffff; --panel-a: #e8eefb; --panel-b: #f6f7f9; --dots: #d9ef3c; --window: #ffffff; --sunken: #f4f5f7;
   --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #2a59d6; --chip: #ffffff; --done: #157f3b; --warn: #b4501c;
-  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #8a63d2; --s7: #7c8798;
   --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c;
   --shadow: 0 1px 2px rgba(20, 24, 35, .05), 0 8px 24px rgba(20, 24, 35, .06);
   --font: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -22,7 +22,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0f1115; --panel-a: #17213a; --panel-b: #14171d; --dots: #8a9a1e; --window: #181b21; --sunken: #1f232b;
     --fg: #eceef2; --muted: #a2a8b6; --faint: #747b8a; --line: #2a2f38; --accent: #7ea2ff; --chip: #1f232b; --done: #4cc27a; --warn: #f08a5d;
-    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9f7fe3; --s7: #8e98a8;
     --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
   }
@@ -225,7 +225,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 @media print {
   :root, :root:not([data-theme="light"]) {
     --bg: #fff; --panel-a: #fff; --panel-b: #fff; --window: #fff; --sunken: #f4f5f7; --fg: #111; --muted: #444; --faint: #777; --line: #ddd; --accent: #2a59d6;
-    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #8a63d2; --s7: #7c8798;
     --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c; color-scheme: light;
   }
   @page { margin: 14mm; }
@@ -281,7 +281,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   };
   const TALL = new Set(["q1_california_county_ranking.png"]);
   const STATUS = { "not-started": "Not started", draft: "Drafting", done: "Done" };
-  const COST_PARTS = [["Principal & interest", "--s1"], ["Property tax", "--s2"], ["Insurance", "--s3"], ["Mortgage insurance", "--s4"], ["HOA", "--s5"]];
+  const COST_PARTS = [["Principal & interest", "--s1"], ["Property tax", "--s2"], ["Insurance", "--s3"], ["Mortgage insurance", "--s4"], ["HOA", "--s5"], ["Maintenance", "--s6"], ["Depreciation", "--s7"]];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   let page, answers = {}, notes = "", DATA, MAP;
@@ -290,7 +290,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   const compareOn = new Set(["sb-county", "sb-city", "ven-city", "slo-city", "ca"]);
   const monthlyOn = new Set(OVERVIEW.map((p) => p[0]));
   const affordOn = new Set(["sb-county", "ven-county", "slo-county", "ca", "us"]);
-  const calc = { price: 900000, income: 120000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, term: 30 };
+  const calc = { price: 900000, income: 120000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, maint: 1, dep: 0.6, term: 30 };
   const EXPORTS = {};
 
   // ---------- formatting ----------
@@ -636,7 +636,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     host.innerHTML = c.svg + `<div class="tip" hidden></div>`;
     hover(host, c, Math.round, (y) => { const q = pts.find((v) => v.y === y); if (!q) return "";
       return tipTable(y, [], [`<tr><td>${swatch("--s1")} Own the median home</td><td>${dollars(q.own)}/mo</td></tr>`, `<tr><td>${swatch("--s2")} Median rent</td><td>${dollars(q.rent)}/mo</td></tr>`,
-        `<tr><td>Owning costs</td><td>${(q.own / q.rent).toFixed(1)}× rent</td></tr>`], `Mortgage rate ${q.rate.toFixed(2)}%, ${ASSUME.down * 100}% down`); });
+        `<tr><td>Owning costs</td><td>${(q.own / q.rent).toFixed(1)}× rent</td></tr>`], `Mortgage rate ${q.rate.toFixed(2)}%, ${Math.round(ASSUME.down * 100)}% down`); });
     const last = pts[pts.length - 1], first = pts[0];
     document.getElementById("rent-stat").innerHTML = last ? `${esc(p.label)}, ${last.y}: owning the median home costs about <b>${dollars(last.own)}</b> a month, <b>${(last.own / last.rent).toFixed(1)}×</b> the median rent of <b>${dollars(last.rent)}</b>. In ${first.y} it was ${(first.own / first.rent).toFixed(1)}×.` : "";
     EXPORTS.rent = { file: "rent_vs_own_" + p.id, title: () => `Rent or buy · ${p.label}`, subtitle: () => `Blue: monthly cost of owning the median home · orange: median gross rent · ${dollarNote()}`,
@@ -658,7 +658,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
       if (!list.length) return "";
       return tipTable(y, ["Can afford", "Income needed"], list.map(([p, v]) => `<tr><td>${swatch(p.color, p.dash)} ${esc(p.label)}</td><td>${pct(v.share)}</td><td>${dollars(adj(v.need, y))}</td></tr>`), DATA.rates[y] ? `Mortgage rate ${DATA.rates[y].toFixed(2)}%` : "");
     });
-    EXPORTS.afford = { file: "share_who_can_afford_median_home", title: () => "Share of households who can afford the median home", subtitle: () => `${ASSUME.down * 100}% down, that year's 30-year rate, housing ≤ ${ASSUME.share * 100}% of income`,
+    EXPORTS.afford = { file: "share_who_can_afford_median_home", title: () => "Share of households who can afford the median home", subtitle: () => `${Math.round(ASSUME.down * 100)}% down, that year's 30-year rate, housing ≤ ${Math.round(ASSUME.share * 100)}% of income`,
       parts: () => [{ svg: host.querySelector("svg") }],
       csv: () => [["year", "place", "median_home_value", "mortgage_rate", "monthly_cost", "income_needed", "share_of_households_who_can_afford", "dollars"],
         ...data.flatMap(([p, q]) => q.map((v) => { const r = rowAt(p, v.y); return [v.y, p.label, Math.round(adj(r.val, v.y)), DATA.rates[v.y], Math.round(adj(v.cost.total, v.y)), Math.round(adj(v.need, v.y)), v.share.toFixed(3), dollarNote()]; }))] };
@@ -686,11 +686,11 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     const W = Math.min(720, Math.max(320, host.clientWidth)), rowH = 30, labW = 150, maxR = Math.max(...ONE_YEAR.flatMap((p) => rowsOf(p).map((r) => r.val / r.inc)));
     const bars = ranked.map(([p, v], i) => { const w = (W - labW - 60) * v / maxR, y = i * rowH;
       return `<text class="lab" x="0" y="${y + 19}">${i + 1}. ${esc(p.short)}</text><rect x="${labW}" y="${y + 6}" width="${w.toFixed(1)}" height="18" rx="4" fill="var(${p.color})"/><text class="val" x="${labW + w + 8}" y="${y + 19}">${times(v)}</text>`; }).join("");
-    host.innerHTML = `<div class="keyrow">${COST_PARTS.slice(0, 3).map(([n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}<span>· Mortgage rate ${rate ? rate.toFixed(2) + "%" : "–"}, ${ASSUME.down * 100}% down</span></div>
+    host.innerHTML = `<div class="keyrow">${COST_PARTS.slice(0, 3).map(([n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("")}<span>· Mortgage rate ${rate ? rate.toFixed(2) + "%" : "–"}, ${Math.round(ASSUME.down * 100)}% down</span></div>
       <div class="donuts">${donuts}</div>
       <h4>Ranking · median home value ÷ median household income, ${year}</h4>
       <div class="bars"><svg viewBox="0 0 ${W} ${ranked.length * rowH}" role="img" style="width:100%;max-width:${W}px">${bars}</svg></div>`;
-    EXPORTS.years = { file: "monthly_cost_and_ranking_" + year, cols: items.length, title: () => `Monthly cost of the median home, ${year}`, subtitle: () => `Rate ${rate ? rate.toFixed(2) : "–"}%, ${ASSUME.down * 100}% down · blue: principal & interest · orange: property tax · green: insurance · ${dollarNote()}`,
+    EXPORTS.years = { file: "monthly_cost_and_ranking_" + year, cols: items.length, title: () => `Monthly cost of the median home, ${year}`, subtitle: () => `Rate ${rate ? rate.toFixed(2) : "–"}%, ${Math.round(ASSUME.down * 100)}% down · blue: principal & interest · orange: property tax · green: insurance · ${dollarNote()}`,
       parts: () => [...host.querySelectorAll(".donut svg")].map((svg, i) => ({ label: items[i][0].short, svg })),
       csv: () => [["year", "place", "median_home_value", "median_income", "mortgage_rate", "principal_interest", "property_tax", "insurance", "monthly_total", "share_of_income", "price_to_income", "dollars"],
         ...items.map(([p, r]) => { const c = ownCost(r.val, year, taxFor(p)); return [year, p.label, Math.round(adj(r.val, year)), Math.round(adj(r.inc, year)), rate, Math.round(adj(c.pi, year)), Math.round(adj(c.tax, year)), Math.round(adj(c.ins, year)), Math.round(adj(c.total, year)), (c.total * 12 / r.inc).toFixed(3), (r.val / r.inc).toFixed(2), dollarNote()]; })] };
@@ -713,38 +713,48 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     ["tax", "Property tax (per year)", 0.5, 2, 0.05, (v) => (+v).toFixed(2) + "%"],
     ["ins", "Home insurance (per year)", 0.1, 1.5, 0.05, (v) => (+v).toFixed(2) + "%"],
     ["hoa", "HOA fees (per month)", 0, 1000, 25, dollars],
+    ["maint", "Maintenance (per year, % of price)", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"],
+    ["dep", "Depreciation (per year, % of price)", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"],
   ];
   function calcResult() {
     const loan = calc.price * (1 - calc.down / 100), f = piFactor(calc.rate / 100, calc.term), pmiRate = calc.down < 20 ? 0.005 : 0;
     const pi = loan * f, tax = calc.price * calc.tax / 100 / 12, ins = calc.price * calc.ins / 100 / 12, pmi = loan * pmiRate / 12, hoa = +calc.hoa;
-    const total = pi + tax + ins + pmi + hoa, share = total * 12 / calc.income;
+    const maint = calc.price * calc.maint / 100 / 12, dep = calc.price * calc.dep / 100 / 12;
+    // Lenders judge the 28% guideline on the payment (loan, tax, insurance, HOA); maintenance and depreciation are the extra costs of owning.
+    const payment = pi + tax + ins + pmi + hoa, share = payment * 12 / calc.income;
+    const total = payment + maint + dep, fullShare = total * 12 / calc.income;
     const perDollar = (1 - calc.down / 100) * (f + pmiRate / 12) + (calc.tax + calc.ins) / 100 / 12;
     const maxPrice = Math.max(0, (calc.income * ASSUME.share / 12 - hoa) / perDollar);
-    return { pi, tax, ins, pmi, hoa, total, share, maxPrice, loan, need: total * 12 / ASSUME.share };
+    return { pi, tax, ins, pmi, hoa, maint, dep, payment, total, share, fullShare, maxPrice, loan, need: payment * 12 / ASSUME.share };
   }
   function drawCalc() {
     const host = document.getElementById("calc-out"); if (!host) return;
     const r = calcResult(), ok = r.share <= ASSUME.share;
-    const parts = [["--s1", r.pi], ["--s2", r.tax], ["--s3", r.ins], ["--s4", r.pmi], ["--s5", r.hoa]];
+    const parts = [["--s1", r.pi], ["--s2", r.tax], ["--s3", r.ins], ["--s4", r.pmi], ["--s5", r.hoa], ["--s6", r.maint], ["--s7", r.dep]];
     host.innerHTML = `<div class="donut">${donutSvg(parts, 220, dollars(r.total), "per month")}</div>
       <div class="keyrow" style="justify-content:center">${COST_PARTS.map(([n, c], i) => parts[i][1] ? `<span><i style="background:var(${c})"></i>${n} ${dollars(parts[i][1])}</span>` : "").join("")}</div>
-      <div class="verdict ${ok ? "ok" : "bad"}">Housing would take <b>${pct(r.share)}</b> of income: ${ok ? "within" : "above"} the ${ASSUME.share * 100}% guideline.</div>
+      <div class="verdict ${ok ? "ok" : "bad"}">The monthly payment of ${dollars(r.payment)} takes <b>${pct(r.share)}</b> of income: ${ok ? "within" : "above"} the ${Math.round(ASSUME.share * 100)}% guideline lenders use.</div>
       <dl class="kv num wide">
+        <div><dt>Monthly payment (loan, tax, insurance, HOA)</dt><dd>${dollars(r.payment)}</dd></div>
+        <div><dt>Maintenance and depreciation</dt><dd>${dollars(r.maint + r.dep)}</dd></div>
+        <div><dt>Full cost of owning</dt><dd>${dollars(r.total)} · ${pct(r.fullShare)} of income</dd></div>
         <div><dt>Loan amount</dt><dd>${dollars(r.loan)}</dd></div>
         <div><dt>Cash for the down payment</dt><dd>${dollars(calc.price - r.loan)}</dd></div>
         <div><dt>Income needed for this home</dt><dd>${dollars(r.need)}</dd></div>
         <div><dt>Most you could pay at this income</dt><dd>${dollars(r.maxPrice)}</dd></div>
       </dl>`;
     FIELDS.forEach(([k, , , , , f]) => { const b = document.getElementById("cv-" + k); if (b) b.textContent = f(calc[k]); });
-    EXPORTS.calc = { file: "affordability_calculator", title: () => `Monthly cost of a ${dollars(calc.price)} home`, subtitle: () => `${calc.down}% down, ${(+calc.rate).toFixed(2)}% for ${calc.term} years · income ${dollars(calc.income)} → ${pct(r.share)} of income`,
+    EXPORTS.calc = { file: "affordability_calculator", title: () => `Full monthly cost of a ${dollars(calc.price)} home`, subtitle: () => `${calc.down}% down, ${(+calc.rate).toFixed(2)}% for ${calc.term} years · payment ${pct(r.share)} of a ${dollars(calc.income)} income; ${pct(r.fullShare)} with maintenance and depreciation`,
       parts: () => [{ svg: host.querySelector(".donut svg") }],
       csv: () => [["item", "value"], ["home_price", calc.price], ["household_income", calc.income], ["down_payment_pct", calc.down], ["mortgage_rate_pct", calc.rate], ["loan_years", calc.term],
-        ["property_tax_pct", calc.tax], ["insurance_pct", calc.ins], ["hoa_monthly", calc.hoa], ["principal_interest", Math.round(r.pi)], ["property_tax_monthly", Math.round(r.tax)], ["insurance_monthly", Math.round(r.ins)],
-        ["mortgage_insurance_monthly", Math.round(r.pmi)], ["total_monthly", Math.round(r.total)], ["share_of_income", r.share.toFixed(3)], ["income_needed_28pct", Math.round(r.need)], ["max_price_28pct", Math.round(r.maxPrice)]] };
+        ["property_tax_pct", calc.tax], ["insurance_pct", calc.ins], ["hoa_monthly", calc.hoa], ["maintenance_pct", calc.maint], ["depreciation_pct", calc.dep],
+        ["principal_interest", Math.round(r.pi)], ["property_tax_monthly", Math.round(r.tax)], ["insurance_monthly", Math.round(r.ins)], ["mortgage_insurance_monthly", Math.round(r.pmi)],
+        ["maintenance_monthly", Math.round(r.maint)], ["depreciation_monthly", Math.round(r.dep)], ["payment_monthly", Math.round(r.payment)], ["payment_share_of_income", r.share.toFixed(3)],
+        ["full_cost_monthly", Math.round(r.total)], ["full_cost_share_of_income", r.fullShare.toFixed(3)], ["income_needed_28pct", Math.round(r.need)], ["max_price_28pct", Math.round(r.maxPrice)]] };
   }
   function presetCalc(id) {
     const p = byId[id], rows = rowsOf(p), r = rows[rows.length - 1];
-    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, term: 30 });
+    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, maint: 1, dep: 0.6, term: 30 });
     FIELDS.forEach(([k]) => { const el = document.getElementById("cf-" + k); if (el) el.value = calc[k]; });
     document.getElementById("cf-term").value = calc.term;
     document.getElementById("calc-from").textContent = `Filled in with ${p.label}'s ${r.y} Census medians and the ${r.y} average mortgage rate.`;
@@ -831,7 +841,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   function rentSection() {
     return section("rent", "Rent or buy", "What renting costs compared with owning",
-      `Median monthly rent compared with the monthly cost of buying the median home that year: the loan at that year's average mortgage rate with ${ASSUME.down * 100}% down, plus property tax and insurance.`,
+      `Median monthly rent compared with the monthly cost of buying the median home that year: the loan at that year's average mortgage rate with ${Math.round(ASSUME.down * 100)}% down, plus property tax and insurance.`,
       `<div class="chart-head"><select class="select" id="rent-place" aria-label="Place">${PLACES.map((p) => `<option value="${p.id}"${p.id === rentPlace ? " selected" : ""}>${esc(p.label)}</option>`).join("")}</select>
          <span class="keyrow"><span><i style="background:var(--s1)"></i>Own the median home</span><span><i style="background:var(--s2)"></i>Median rent</span></span><span class="grow"></span>${dl("rent")}</div>
        <p class="stat-line" id="rent-stat"></p><div class="plot" id="rent-plot"></div>
@@ -839,7 +849,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   function affordSection() {
     return section("afford", "Who can afford it", "Share of households that could buy the median home",
-      `A household “can afford” the median home if the monthly cost (${ASSUME.down * 100}% down, that year's 30-year rate, property tax and insurance) is no more than ${ASSUME.share * 100}% of its income. Shares come from the Census count of households in each income bracket.`,
+      `A household “can afford” the median home if the monthly cost (${Math.round(ASSUME.down * 100)}% down, that year's 30-year rate, property tax and insurance) is no more than ${Math.round(ASSUME.share * 100)}% of its income. Shares come from the Census count of households in each income bracket.`,
       `<div class="chart-head">${pillsFor("aff", "Places", affordOn)}<span class="grow"></span>${dl("afford")}</div><div class="plot" id="afford-plot"></div>
        <p class="hint">This counts income only. Most buyers also need savings for the down payment, so the real share is lower. Shares above $200,000 of income are estimated with a standard curve fitted to the top two income brackets.</p>`);
   }
@@ -853,13 +863,14 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   function calcSection() {
     const presets = ["sb-county", "sb-city", "ven-county", "slo-county", "ca", "us"].map((id) => `<button class="btn small" type="button" data-preset="${id}">${esc(byId[id].short)}</button>`).join("");
     return section("calculator", "Calculator", "Affordability calculator",
-      "Set a price, income, down payment and rate to see the monthly payment and whether it fits the 28% guideline. Or start from a place’s medians with the buttons.",
+      "Set a price, income, down payment and rate to see the monthly payment, whether it fits the 28% guideline, and the full cost of owning once maintenance and depreciation are added. Or start from a place’s medians with the buttons.",
       `<div class="chart-head"><span class="tagrow"><span class="hint">Start from:</span>${presets}</span><span class="grow"></span>${dl("calc")}</div>
        <p class="hint" id="calc-from"></p>
        <div class="calc"><div class="fields">
          ${FIELDS.map(([k, label, min, max, step, f]) => `<div class="field"><label for="cf-${k}">${label}<b id="cv-${k}">${f(calc[k])}</b></label><input type="range" id="cf-${k}" data-calc="${k}" min="${min}" max="${max}" step="${step}" value="${calc[k]}"></div>`).join("")}
          <div class="field"><label for="cf-term">Loan length</label><select class="select" id="cf-term"><option value="30"${calc.term == 30 ? " selected" : ""}>30 years</option><option value="15"${calc.term == 15 ? " selected" : ""}>15 years</option></select></div>
          <p class="hint">With less than 20% down, lenders add mortgage insurance; this assumes 0.5% of the loan per year.</p>
+         <p class="hint"><b>Maintenance</b> is repairs and upkeep; a common rule of thumb is 1% of the price per year. <b>Depreciation</b> is the wear on the building that upkeep doesn’t fully offset. It isn’t a bill, but it lowers what the home is worth. It applies only to the building, not the land: a building wears out at about 2% a year, and on the Central Coast it is often only about 30% of the price, so 0.6% of the price is the default.</p>
        </div><div class="result" id="calc-out"></div></div>`);
   }
   function graphFrame(g) {
