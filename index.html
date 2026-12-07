@@ -839,6 +839,8 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
   }
 
   // ---------- page sections ----------
+  // "Alex Eustice" -> "Eustice, A." for the APA-style citation.
+  const apaName = (n) => { const w = n.trim().split(/\s+/); return w.length < 2 ? n : `${w[w.length - 1]}, ${w.slice(0, -1).map((x) => x[0].toUpperCase() + ".").join(" ")}`; };
   function overview() {
     const qs = page.questions, sb = monthlySeries("Santa Barbara County"), through = sb.length ? monthName(sb[sb.length - 1][2]) : "";
     return `<div class="block"><header class="intro paper-head" id="overview">
@@ -974,7 +976,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
             <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
           <h2>Sources and methods</h2><div class="prose">${markdown(notes)}</div></section>
         <section class="cite"><h4>Suggested citation</h4>
-          <p>${page.author ? `${esc(page.author)}. ` : ""}(${new Date().getFullYear()}). <i>${esc(page.title)}</i>. SRP capstone research project. ${esc(location.origin + location.pathname)}</p></section>
+          <p>${page.author ? `${esc(apaName(page.author))} ` : ""}(${new Date().getFullYear()}). <i>${esc(page.title)}</i>. SRP capstone research project. ${esc(location.origin + location.pathname)}</p></section>
         <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research; Freddie Mac and the Bureau of Labor Statistics via FRED.</span>
           <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Source on GitHub</a></footer>
       </main></div></div>`;
