@@ -765,7 +765,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   }
   function presetCalc(id) {
     const p = byId[id], rows = rowsOf(p), r = rows[rows.length - 1];
-    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, maint: 1, dep: 0.6, app: tenYearGrowth(p), term: 30 });
+    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: Math.round(taxFor(p) * 10000) / 100, ins: Math.round(ASSUME.insurance * 10000) / 100, down: 20, hoa: 0, maint: 1, dep: 0.6, app: tenYearGrowth(p), term: 30 });
     FIELDS.forEach(([k]) => { const el = document.getElementById("cf-" + k); if (el) el.value = calc[k]; });
     document.getElementById("cf-term").value = calc.term;
     document.getElementById("calc-from").textContent = `Filled in with ${p.label}'s ${r.y} Census medians, the ${r.y} average mortgage rate, and ${ZPLACE[p.id]}'s average home price growth over the last 10 years (Zillow).`;
