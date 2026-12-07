@@ -290,7 +290,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
   const compareOn = new Set(["sb-county", "sb-city", "ven-city", "slo-city", "ca"]);
   const monthlyOn = new Set(OVERVIEW.map((p) => p[0]));
   const affordOn = new Set(["sb-county", "ven-county", "slo-county", "ca", "us"]);
-  const calc = { price: 900000, income: 120000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, maint: 1, dep: 0.6, term: 30 };
+  const calc = { price: 900000, income: 120000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, maint: 1, dep: 0.6, app: 4, term: 30 };
   const EXPORTS = {};
 
   // ---------- formatting ----------
@@ -715,6 +715,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     ["hoa", "HOA fees (per month)", 0, 1000, 25, dollars],
     ["maint", "Maintenance (per year, % of price)", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"],
     ["dep", "Depreciation (per year, % of price)", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"],
+    ["app", "Appreciation (home price growth per year)", -5, 10, 0.1, (v) => (v > 0 ? "+" : "") + (+v).toFixed(1) + "%"],
   ];
   function calcResult() {
     const loan = calc.price * (1 - calc.down / 100), f = piFactor(calc.rate / 100, calc.term), pmiRate = calc.down < 20 ? 0.005 : 0;
@@ -723,9 +724,10 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     // Lenders judge the 28% guideline on the payment (loan, tax, insurance, HOA); maintenance and depreciation are the extra costs of owning.
     const payment = pi + tax + ins + pmi + hoa, share = payment * 12 / calc.income;
     const total = payment + maint + dep, fullShare = total * 12 / calc.income;
+    const gain = calc.price * calc.app / 100 / 12, net = total - gain;  // appreciation: the home's value growing, a gain rather than a cost
     const perDollar = (1 - calc.down / 100) * (f + pmiRate / 12) + (calc.tax + calc.ins) / 100 / 12;
     const maxPrice = Math.max(0, (calc.income * ASSUME.share / 12 - hoa) / perDollar);
-    return { pi, tax, ins, pmi, hoa, maint, dep, payment, total, share, fullShare, maxPrice, loan, need: payment * 12 / ASSUME.share };
+    return { pi, tax, ins, pmi, hoa, maint, dep, gain, net, payment, total, share, fullShare, maxPrice, loan, need: payment * 12 / ASSUME.share };
   }
   function drawCalc() {
     const host = document.getElementById("calc-out"); if (!host) return;
@@ -738,6 +740,8 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
         <div><dt>Monthly payment (loan, tax, insurance, HOA)</dt><dd>${dollars(r.payment)}</dd></div>
         <div><dt>Maintenance and depreciation</dt><dd>${dollars(r.maint + r.dep)}</dd></div>
         <div><dt>Full cost of owning</dt><dd>${dollars(r.total)} · ${pct(r.fullShare)} of income</dd></div>
+        <div><dt>Appreciation (${calc.app >= 0 ? "gain" : "loss"} in home value)</dt><dd>${r.gain >= 0 ? "−" : "+"}${dollars(Math.abs(r.gain))}</dd></div>
+        <div><dt><b>Net cost after appreciation</b></dt><dd><b>${r.net < 0 ? "−" : ""}${dollars(Math.abs(r.net))}</b></dd></div>
         <div><dt>Loan amount</dt><dd>${dollars(r.loan)}</dd></div>
         <div><dt>Cash for the down payment</dt><dd>${dollars(calc.price - r.loan)}</dd></div>
         <div><dt>Income needed for this home</dt><dd>${dollars(r.need)}</dd></div>
@@ -747,17 +751,24 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
     EXPORTS.calc = { file: "affordability_calculator", title: () => `Full monthly cost of a ${dollars(calc.price)} home`, subtitle: () => `${calc.down}% down, ${(+calc.rate).toFixed(2)}% for ${calc.term} years · payment ${pct(r.share)} of a ${dollars(calc.income)} income; ${pct(r.fullShare)} with maintenance and depreciation`,
       parts: () => [{ svg: host.querySelector(".donut svg") }],
       csv: () => [["item", "value"], ["home_price", calc.price], ["household_income", calc.income], ["down_payment_pct", calc.down], ["mortgage_rate_pct", calc.rate], ["loan_years", calc.term],
-        ["property_tax_pct", calc.tax], ["insurance_pct", calc.ins], ["hoa_monthly", calc.hoa], ["maintenance_pct", calc.maint], ["depreciation_pct", calc.dep],
+        ["property_tax_pct", calc.tax], ["insurance_pct", calc.ins], ["hoa_monthly", calc.hoa], ["maintenance_pct", calc.maint], ["depreciation_pct", calc.dep], ["appreciation_pct", calc.app],
         ["principal_interest", Math.round(r.pi)], ["property_tax_monthly", Math.round(r.tax)], ["insurance_monthly", Math.round(r.ins)], ["mortgage_insurance_monthly", Math.round(r.pmi)],
         ["maintenance_monthly", Math.round(r.maint)], ["depreciation_monthly", Math.round(r.dep)], ["payment_monthly", Math.round(r.payment)], ["payment_share_of_income", r.share.toFixed(3)],
-        ["full_cost_monthly", Math.round(r.total)], ["full_cost_share_of_income", r.fullShare.toFixed(3)], ["income_needed_28pct", Math.round(r.need)], ["max_price_28pct", Math.round(r.maxPrice)]] };
+        ["full_cost_monthly", Math.round(r.total)], ["full_cost_share_of_income", r.fullShare.toFixed(3)], ["appreciation_monthly", Math.round(r.gain)], ["net_cost_after_appreciation_monthly", Math.round(r.net)], ["income_needed_28pct", Math.round(r.need)], ["max_price_28pct", Math.round(r.maxPrice)]] };
+  }
+  // Average yearly Zillow price growth over the last 10 years, for the calculator's appreciation default.
+  const ZPLACE = { "sb-county": "Santa Barbara County", "sb-city": "Santa Barbara County", "ven-county": "Ventura County", "ven-city": "Ventura County",
+    "slo-county": "San Luis Obispo County", "slo-city": "San Luis Obispo County", ca: "California", us: "United States" };
+  function tenYearGrowth(p) {
+    const v = DATA.monthly[ZPLACE[p.id]]?.v; if (!v || v.length < 121) return calc.app;
+    return Math.round((Math.pow(v[v.length - 1] / v[v.length - 121], 1 / 10) - 1) * 1000) / 10;
   }
   function presetCalc(id) {
     const p = byId[id], rows = rowsOf(p), r = rows[rows.length - 1];
-    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, maint: 1, dep: 0.6, term: 30 });
+    Object.assign(calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] ?? calc.rate, tax: taxFor(p) * 100, ins: ASSUME.insurance * 100, down: 20, hoa: 0, maint: 1, dep: 0.6, app: tenYearGrowth(p), term: 30 });
     FIELDS.forEach(([k]) => { const el = document.getElementById("cf-" + k); if (el) el.value = calc[k]; });
     document.getElementById("cf-term").value = calc.term;
-    document.getElementById("calc-from").textContent = `Filled in with ${p.label}'s ${r.y} Census medians and the ${r.y} average mortgage rate.`;
+    document.getElementById("calc-from").textContent = `Filled in with ${p.label}'s ${r.y} Census medians, the ${r.y} average mortgage rate, and ${ZPLACE[p.id]}'s average home price growth over the last 10 years (Zillow).`;
     drawCalc();
   }
 
@@ -871,6 +882,7 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
          <div class="field"><label for="cf-term">Loan length</label><select class="select" id="cf-term"><option value="30"${calc.term == 30 ? " selected" : ""}>30 years</option><option value="15"${calc.term == 15 ? " selected" : ""}>15 years</option></select></div>
          <p class="hint">With less than 20% down, lenders add mortgage insurance; this assumes 0.5% of the loan per year.</p>
          <p class="hint"><b>Maintenance</b> is repairs and upkeep; a common rule of thumb is 1% of the price per year. <b>Depreciation</b> is the wear on the building that upkeep doesn’t fully offset. It isn’t a bill, but it lowers what the home is worth. It applies only to the building, not the land: a building wears out at about 2% a year, and on the Central Coast it is often only about 30% of the price, so 0.6% of the price is the default.</p>
+         <p class="hint"><b>Appreciation</b> is the home’s value rising over time. It isn’t cash in hand: you only get it when you sell, and prices can fall (Zillow values fell 36–49% in the three counties between 2006 and 2011–2012). Market price growth already reflects buildings aging, so counting depreciation as well is a cautious estimate.</p>
        </div><div class="result" id="calc-out"></div></div>`);
   }
   function graphFrame(g) {
