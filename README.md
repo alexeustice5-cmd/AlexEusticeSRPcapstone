@@ -10,7 +10,7 @@ Every change saved on GitHub updates the website automatically, usually within a
 
 - **Answers:** edit `content/q1.md`, `content/q2.md` and `content/q3.md`. Each question on the website also has an **Edit answer** button that opens its file.
   - Start a line with `- ` for a bullet, put `**double asterisks**` around bold words, and leave a blank line between paragraphs.
-- **Questions, status, graphs and captions:** edit `content/page.json`. Status can be `not-started`, `draft` or `done`.
+- **Questions, status, graphs and captions:** edit `content/page.json`. Put your name in `"author"` to show it under the title and in the suggested citation. Status can be `not-started`, `draft` or `done`.
 - **Sources and methods:** edit `content/notes.md`.
 
 To edit on github.com, open the file, click the pencil icon, make your changes, then click **Commit changes**.

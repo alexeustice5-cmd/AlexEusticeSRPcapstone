@@ -5,17 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central Coast Housing Affordability</title>
 <meta name="description" content="Home values and household incomes in Santa Barbara, Ventura and San Luis Obispo, compared with California and the United States.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: left section nav + marketing-style sections. Each = pill label, tight headline, grey subtext, then an app window on a soft gradient panel with halftone dots. */
 :root {
   --bg: #ffffff; --panel-a: #e8eefb; --panel-b: #f6f7f9; --dots: #d9ef3c; --window: #ffffff; --sunken: #f4f5f7;
-  --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #2a59d6; --chip: #ffffff; --done: #157f3b; --warn: #b4501c;
+  --fg: #16181d; --muted: #6b7080; --faint: #9aa0ad; --line: #e6e8ec; --accent: #1f4e8c; --chip: #ffffff; --done: #157f3b; --warn: #b4501c;
   --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #8a63d2; --s7: #7c8798;
   --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c;
   --shadow: 0 1px 2px rgba(20, 24, 35, .05), 0 8px 24px rgba(20, 24, 35, .06);
   --font: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-head: "Inter Tight", "Inter", -apple-system, "Segoe UI", sans-serif;
+  --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-head: var(--serif);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -220,6 +221,56 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 .footer { color: var(--faint); font-size: 13px; border-top: 1px solid var(--line); padding-top: 20px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .footer a { color: var(--muted); }
 .notice { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--sunken); margin-top: 40px; }
+
+
+/* ---------- Academic style: serif text, numbered sections and figures, plain bordered figures ---------- */
+body { font: 17px/1.65 var(--serif); }
+h1, h2, h3 { font-family: var(--serif); letter-spacing: 0; }
+h1 { font-size: clamp(32px, 4.6vw, 46px); line-height: 1.15; font-weight: 700; }
+h2 { font-size: clamp(24px, 3vw, 31px); line-height: 1.25; font-weight: 600; }
+h3 { font-size: 17px; font-weight: 600; }
+h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.btn, .pill, .select, .seg, .dl, .tip, .hint, .keyrow, .legend, .kv, .ranklist, .field, .stat-line, .chart-head, .sidenav,
+.topbar, .finding .label, .finding .delta, .caption, .yearbar, .verdict, .donut, .qlist .state, .byline, .figlabel { font-family: var(--font); }
+.main { gap: 72px; counter-reset: sec; }
+.block { gap: 20px; }
+.intro { max-width: 760px; gap: 10px; }
+.intro h2::before { counter-increment: sec; content: counter(sec) ". "; color: var(--muted); font-weight: 400; }
+.tag { border: 0; padding: 0; background: none; font-family: var(--font); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.tag .dot { display: none; }
+.sub { font-size: 17px; max-width: 70ch; }
+.prose { color: var(--fg); font-size: 17px; }
+.prose ul { gap: 4px; }
+.panel { padding: 0; background: none; border-radius: 0; overflow: visible; }
+.panel::before, .panel::after { display: none; }
+.window { border-radius: 4px; box-shadow: none; }
+.layout { counter-reset: fig; }
+.tool, .graph { counter-increment: fig; }
+.tool::before, .graph::before { content: "Figure " counter(fig); font-family: var(--font); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.graph .img { border-radius: 2px; }
+.pill, .btn, .seg, .seg button, .select, .dl button, .dl a, .tip, .card, .verdict, .ranklist { border-radius: 4px; }
+.tool .hint { font-size: 13px; }
+.topwrap { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.brand { font-family: var(--serif); font-size: 17px; }
+.brand-mark { border-radius: 4px; }
+.sidenav { top: 84px; }
+.sidenav a { border-radius: 4px; }
+.paper-head { max-width: 820px; gap: 12px; padding-top: 12px; }
+.byline { color: var(--muted); font-size: 14px; margin: 0; }
+.abstract { border-left: 3px solid var(--line); padding: 4px 0 4px 18px; display: grid; gap: 6px; }
+.abstract p { margin: 0; font-size: 17px; }
+.findings { gap: 20px; }
+.finding { border: 0; border-top: 2px solid var(--fg); border-radius: 0; padding: 10px 0 0; background: none; }
+.finding .big { font-family: var(--serif); font-size: 30px; }
+.side { border-radius: 4px; }
+.side .big { font-family: var(--serif); }
+.qlist { margin: 0; padding-left: 22px; display: grid; gap: 8px; max-width: 820px; }
+.qlist a { color: var(--fg); text-decoration: none; }
+.qlist a:hover { text-decoration: underline; }
+.qlist .state { margin-left: 8px; }
+.cite { display: grid; gap: 6px; max-width: 820px; border-top: 1px solid var(--line); padding-top: 20px; }
+.cite p { margin: 0; font-size: 15px; }
+.footer { border-top: 0; padding-top: 0; }
 
 /* Print / Save as PDF: light colors, no navigation or controls, keep figures whole. */
 @media print {
@@ -789,33 +840,28 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
 
   // ---------- page sections ----------
   function overview() {
-    const qs = page.questions;
-    return `<div class="block"><section class="intro" id="overview">
-        <span class="tag"><i class="dot"></i>SRP capstone · Housing research</span>
-        <h1>${esc(page.title)}</h1><p class="sub">${esc(page.subtitle)}</p></section>
-      <div><h4 style="margin-bottom:10px">Key findings · Santa Barbara County${real ? ` · ${BASE} dollars` : ""}</h4>${findings()}</div>
+    const qs = page.questions, sb = monthlySeries("Santa Barbara County"), through = sb.length ? monthName(sb[sb.length - 1][2]) : "";
+    return `<div class="block"><header class="intro paper-head" id="overview">
+        <span class="tag">SRP capstone research project</span>
+        <h1>${esc(page.title)}</h1>
+        <p class="byline">${page.author ? `${esc(page.author)} · ` : ""}Census estimates through ${LAST} · market data through ${through} · updated automatically</p>
+        <div class="abstract"><h4>Abstract</h4><p>${esc(page.subtitle)}</p></div>
+      </header>
+      <div><h4 style="margin-bottom:12px">Key findings · Santa Barbara County${real ? ` · ${BASE} dollars` : ""}</h4>${findings()}</div>
       <div class="panel"><div class="app">
-        <div class="window">
-          <div class="win-head"><div class="avatar">${houseIcon}</div>
-            <div><div class="win-title">Central Coast counties</div><div class="win-sub">Santa Barbara · Ventura · San Luis Obispo, California</div></div></div>
-          <nav class="tabs" aria-label="Sections"><a href="#overview">Overview</a>${EXPLORE.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}
-            ${qs.map((q, i) => `<a href="#q${i + 1}">Question ${i + 1}</a>`).join("")}<a href="#methods">Methods</a></nav>
-          <div class="win-body">
-            <div class="card">
-              <div class="chart-head"><h3>Affordability</h3>
-                <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}${k === "zvalue" && PART ? ` (to ${PART.year})` : ""}</option>`).join("")}</select>
-                ${dl("overview")}
-                <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-set="ov" data-key="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
-              </div>
-              <div class="plot" id="plot"></div>
-            </div>
-            <div class="feed-head">Research questions<span>${qs.length} questions · ${qs.filter((q) => q.status === "done").length} done</span></div>
-            <div class="feed">${qs.map((q, i) => `<a href="#q${i + 1}"><span class="icon">${i + 1}</span><span class="chip">${esc(q.label)}</span>
-              <span class="text">${esc(q.question)}</span><span class="state ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}">${esc(STATUS[q.status] || "")}</span></a>`).join("")}</div>
-          </div>
+        <div class="window tool">
+          <div class="chart-head"><h3 class="grow">Affordability over time</h3>
+            <select class="select" id="metric" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<option value="${k}"${k === metric ? " selected" : ""}>${esc(v.label)}${k === "zvalue" && PART ? ` (to ${PART.year})` : ""}</option>`).join("")}</select>
+            ${dl("overview")}</div>
+          <div class="pills">${OVERVIEW.map((p) => `<button class="pill" data-set="ov" data-key="${esc(p[0])}" aria-pressed="${overviewOn.has(p[0])}"><i class="dot" style="background:var(${p[2]})"></i>${esc(p[1])}</button>`).join("")}</div>
+          <div class="plot" id="plot"></div>
+          <p class="hint">Counties, California and the United States. Census figures are ACS 1-year estimates (none were released for 2020); Zillow figures are yearly averages.</p>
         </div>
         <aside class="window side" id="side">${sidePanel()}</aside>
-      </div></div></div>`;
+      </div></div>
+      <div><h4 style="margin-bottom:10px">Research questions</h4>
+        <ol class="qlist">${qs.map((q, i) => `<li><a href="#q${i + 1}">${esc(q.question)}</a><span class="state ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}">${esc(STATUS[q.status] || "")}</span></li>`).join("")}</ol></div>
+    </div>`;
   }
   function sidePanel() {
     const d = DATA.oneYear[side], last = d[d.length - 1], first = d.find((r) => r.z) || d[0];
@@ -927,6 +973,8 @@ h4 { font-size: 13px; font-weight: 600; color: var(--muted); font-family: var(--
         <section class="intro wide" id="methods"><div class="tagrow"><span class="tag"><i class="dot"></i>Sources and methods</span>
             <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
           <h2>Sources and methods</h2><div class="prose">${markdown(notes)}</div></section>
+        <section class="cite"><h4>Suggested citation</h4>
+          <p>${page.author ? `${esc(page.author)}. ` : ""}(${new Date().getFullYear()}). <i>${esc(page.title)}</i>. SRP capstone research project. ${esc(location.origin + location.pathname)}</p></section>
         <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research; Freddie Mac and the Bureau of Labor Statistics via FRED.</span>
           <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Source on GitHub</a></footer>
       </main></div></div>`;
