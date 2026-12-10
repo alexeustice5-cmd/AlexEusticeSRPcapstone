@@ -283,6 +283,10 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
 .cite p { margin: 0; font-size: 15px; }
 .footer { border-top: 0; padding-top: 0; }
 
+.auto-summary { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 4px; padding: 14px 16px; display: grid; gap: 8px; background: var(--window); max-width: 760px; }
+.auto-summary ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 16px; }
+.auto-summary b { color: var(--fg); }
+
 /* Print / Save as PDF: light colors, no navigation or controls, keep figures whole. */
 @media print {
   :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
@@ -346,7 +350,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
   const COST_PARTS = [["Principal & interest", "--s1"], ["Property tax", "--s2"], ["Insurance", "--s3"], ["Mortgage insurance", "--s4"], ["HOA", "--s5"], ["Maintenance", "--s6"], ["Depreciation", "--s7"]];
   const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  let page, answers = {}, notes = "", DATA, MAP;
+  let page, answers = {}, notes = "", DATA, MAP, STATUS_INFO = null;
   let metric = "zratio", side = "Santa Barbara County", real = false, rentPlace = "sb-county", year = 2025, playing = null;
   const overviewOn = new Set(OVERVIEW.map((p) => p[0]));
   const compareOn = new Set(["sb-county", "sb-city", "ven-city", "slo-city", "ca"]);
@@ -361,6 +365,10 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
   const pct = (v, d = 0) => v == null || isNaN(v) ? "–" : (v * 100).toFixed(d) + "%";
   const times = (v) => v == null || isNaN(v) ? "–" : v.toFixed(1) + "×";
   const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+  // {census_year}, {city_year}, {map_years}, {zillow_month} in page.json text are filled in from the newest data.
+  const fill = (t) => String(t ?? "").replace(/\{(census_year|city_year|map_years|zillow_month)\}/g, (_, k) => ({
+    census_year: LAST, city_year: Math.max(...(DATA.fiveYear["Santa Barbara (city)"] || []).map((r) => r.y)), map_years: MAP.years,
+    zillow_month: (() => { const m = monthlySeries("Santa Barbara County"); return m.length ? monthName(m[m.length - 1][2]) : ""; })() }[k]));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const inline = (s) => esc(s)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -857,8 +865,8 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
     return `<div class="block"><header class="intro paper-head" id="overview">
         <span class="tag">SRP capstone research project</span>
         <h1>${esc(page.title)}</h1>
-        <p class="byline">${page.author ? `${esc(page.author)} · ` : ""}Census estimates through ${LAST} · market data through ${through} · updated automatically</p>
-        <div class="abstract"><h4>Abstract</h4><p>${esc(page.subtitle)}</p></div>
+        <p class="byline">${page.author ? `${esc(page.author)} · ` : ""}Census estimates through ${LAST} · market data through ${through} · ${STATUS_INFO ? `updated ${new Date(STATUS_INFO.updated).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}` : "updated automatically"}</p>
+        <div class="abstract"><h4>Abstract</h4><p>${esc(fill(page.subtitle))}</p></div>
       </header>
       <div><h4 style="margin-bottom:12px">Key findings · Santa Barbara County${real ? ` · ${BASE} dollars` : ""}</h4>${findings()}</div>
       <div class="panel"><div class="app">
@@ -945,9 +953,26 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
        </div><div class="result" id="calc-out"></div></div>`);
   }
   function graphFrame(g) {
-    return `<figure class="window graph${TALL.has(g.file) ? " tall" : ""}"><div class="head">${g.title ? `<h3>${esc(g.title)}</h3>` : "<span></span>"}<span class="dl"><a href="${esc(g.file)}" download>${dlIcon}PNG</a></span></div>
-      <div class="img"><img src="${esc(g.file)}" alt="${esc(g.caption || g.title || g.file)}" loading="lazy"></div>
-      ${g.caption ? `<figcaption class="caption">${esc(g.caption)}</figcaption>` : ""}</figure>`;
+    return `<figure class="window graph${TALL.has(g.file) ? " tall" : ""}"><div class="head">${g.title ? `<h3>${esc(fill(g.title))}</h3>` : "<span></span>"}<span class="dl"><a href="${esc(g.file)}" download>${dlIcon}PNG</a></span></div>
+      <div class="img"><img src="${esc(g.file)}" alt="${esc(fill(g.caption || g.title || g.file))}" loading="lazy"></div>
+      ${g.caption ? `<figcaption class="caption">${esc(fill(g.caption))}</figcaption>` : ""}</figure>`;
+  }
+  // Written from the data on every load, so it stays current without anyone editing it.
+  function q1Summary() {
+    const sb = byId["sb-county"], ca = byId.ca, y0 = 2015;
+    const a = rowAt(sb, y0), b = rowAt(sb, LAST), c0 = rowAt(ca, y0), c1 = rowAt(ca, LAST);
+    if (!a || !b || !c0 || !c1) return "";
+    const ranked = MAP.counties.filter((c) => c.income).map((c) => [c.name, c.value / c.income]).sort((x, y) => y[1] - x[1]);
+    const rank = ranked.findIndex((c) => c[0] === "Santa Barbara County") + 1;
+    const sh0 = affordability(sb, a).share, sh1 = affordability(sb, b).share;
+    const word = (d) => d > 0.05 ? "rose" : d < -0.05 ? "fell" : "held about steady";
+    return `<div class="auto-summary"><h4>Automatic data summary · updates with each data release</h4><ul>
+      <li><b>Market prices (Zillow):</b> Santa Barbara County's price-to-income ratio ${word(b.z / b.inc - a.z / a.inc)}, from ${times(a.z / a.inc)} in ${y0} to ${times(b.z / b.inc)} in ${LAST}. California went from ${times(c0.z / c0.inc)} to ${times(c1.z / c1.inc)}.</li>
+      <li><b>Owners' estimates (Census):</b> ${times(a.val / a.inc)} in ${y0} to ${times(b.val / b.inc)} in ${LAST}; California ${times(c0.val / c0.inc)} to ${times(c1.val / c1.inc)}.</li>
+      <li><b>What moved:</b> since ${y0}, the typical home value (Zillow) changed ${signed(b.z / a.z - 1)} and median household income ${signed(b.inc / a.inc - 1)}.</li>
+      <li><b>Rank:</b> ${rank} of ${ranked.length} California counties, where 1 is least affordable (ACS ${esc(MAP.years)}).</li>
+      <li><b>Who can afford it:</b> about ${pct(sh1)} of Santa Barbara County households could afford the median home in ${LAST}, compared with ${pct(sh0)} in ${y0}.</li>
+    </ul></div>`;
   }
   function questionSection(q, i) {
     const text = answers[q.answer] || "";
@@ -955,6 +980,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
         <div class="tagrow"><span class="tag"><i class="dot"></i>${esc(q.label)}</span>
           <a class="btn small" href="${editUrl(q.answer)}" target="_blank" rel="noopener">${pencil}Edit answer</a></div>
         <h2>${esc(q.question)}</h2>
+        ${i === 0 ? q1Summary() : ""}
         ${text.trim() ? `<div class="prose">${markdown(text)}</div>` : `<p class="empty">No answer written yet.</p>`}
       </section>
       ${q.graphs.length ? `<div class="panel"><div class="graphs">${q.graphs.map(graphFrame).join("")}</div></div>` : ""}</div>`;
@@ -983,7 +1009,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
         ${overview()}${compareSection()}${monthlySection()}${map.html}${rentSection()}${affordSection()}${yearsSection()}${calcSection()}
         ${page.questions.map(questionSection).join("")}
         <div class="block"><section class="intro" id="graphs"><span class="tag"><i class="dot"></i>Graphs</span>
-          <h2>${esc(page.graphsTitle)}</h2>${page.graphsIntro ? `<p class="sub">${esc(page.graphsIntro)}</p>` : ""}</section>
+          <h2>${esc(page.graphsTitle)}</h2>${page.graphsIntro ? `<p class="sub">${esc(fill(page.graphsIntro).replace(/ In captions and text,.*$/, ""))}</p>` : ""}</section>
           <div class="panel"><div class="graphs">${page.graphs.map(graphFrame).join("")}</div></div></div>
         <section class="intro wide" id="methods"><div class="tagrow"><span class="tag"><i class="dot"></i>Sources and methods</span>
             <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
@@ -1058,6 +1084,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
     try {
       const [pageText, dataText, mapText] = await Promise.all([getText("content/page.json"), getText("data/places.json"), getText("data/ca_map.json")]);
       page = JSON.parse(pageText); DATA = JSON.parse(dataText); MAP = JSON.parse(mapText);
+      STATUS_INFO = await getText("data/status.json").then(JSON.parse).catch(() => null);
       LAST = Math.max(...DATA.oneYear.California.map((r) => r.y));
       BASE = DATA.cpi[LAST] ? LAST : LAST - 1;
       PART = DATA.partial || null;

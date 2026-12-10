@@ -9,9 +9,9 @@
       "question": "How has the ratio of median house prices to the median income changed in Santa Barbara from 2015 to 2025? How affordable is Santa Barbara compared to the rest of California?",
       "answer": "content/q1.md",
       "graphs": [
-        {"file": "q1_zillow_vs_census.png", "caption": "Santa Barbara County and California price-to-income ratios, 2015–2025: Zillow market values (dashed) and Census owner-estimated values (solid)."},
+        {"file": "q1_zillow_vs_census.png", "caption": "Santa Barbara County and California price-to-income ratios, 2015–{census_year}: Zillow market values (dashed) and Census owner-estimated values (solid)."},
         {"file": "q1_ratio_trend_2015_2025.png", "caption": "Census ratios for Santa Barbara County, California and the US, with growth in home value and income since 2015 (2015 = 100)."},
-        {"file": "q1_california_county_ranking.png", "caption": "All 58 California counties ranked by price-to-income ratio, ACS 2020–2024."}
+        {"file": "q1_california_county_ranking.png", "caption": "All 58 California counties ranked by price-to-income ratio, ACS {map_years}."}
       ]
     },
     {
@@ -30,14 +30,14 @@
     }
   ],
   "graphsTitle": "Supporting graphs",
-  "graphsIntro": "County graphs use ACS 1-year estimates for 2010–2025. City graphs use ACS 5-year estimates for 2010–2024.",
+  "graphsIntro": "County graphs use ACS 1-year estimates for 2010–{census_year}. City graphs use ACS 5-year estimates for 2010–{city_year}. In captions and text, {census_year}, {city_year}, {map_years} and {zillow_month} are filled in automatically with the newest years.",
   "graphs": [
     {"file": "income_and_home_value_by_year_counties.png", "title": "Counties · Income and home value over time", "caption": "Median household income (left axis) and median home value (right axis)."},
     {"file": "price_to_income_ratio_counties.png", "title": "Counties · Price-to-income ratio", "caption": "Median home value divided by median household income."},
-    {"file": "monthly_cost_of_median_home_counties.png", "title": "Counties · Monthly cost of the median home", "caption": "Monthly payment on the 2025 median home, split into loan, property tax and insurance."},
+    {"file": "monthly_cost_of_median_home_counties.png", "title": "Counties · Monthly cost of the median home", "caption": "Monthly payment on the {census_year} median home, split into loan, property tax and insurance."},
     {"file": "income_and_home_value_by_year_cities.png", "title": "Cities · Income and home value over time", "caption": "Median household income (left axis) and median home value (right axis)."},
     {"file": "price_to_income_ratio_cities.png", "title": "Cities · Price-to-income ratio", "caption": "Median home value divided by median household income."},
-    {"file": "monthly_cost_of_median_home_cities.png", "title": "Cities · Monthly cost of the median home", "caption": "Monthly payment on the 2024 median home, split into loan, property tax and insurance."}
+    {"file": "monthly_cost_of_median_home_cities.png", "title": "Cities · Monthly cost of the median home", "caption": "Monthly payment on the {city_year} median home, split into loan, property tax and insurance."}
   ],
   "notes": "content/notes.md"
 }

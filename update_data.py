@@ -158,19 +158,49 @@ def run(*args):
 
 
 def main():
-    update_main("acs_data.csv", "acs1", COUNTIES)
-    update_main("acs_data_cities.csv", "acs5", CITIES)
-    update_extra()
-    update_counties_5yr()
-    update_market()
+    """Run every step; if one source fails, keep going with the others and record it in data/status.json."""
+    import datetime as dt
+    import json
+    import traceback
+    status = {}
+
+    def step(name, fn, *args):
+        try:
+            result = fn(*args)
+            status[name] = {"ok": True}
+            return result
+        except Exception as e:  # noqa: BLE001 - one broken source must not stop the rest
+            traceback.print_exc()
+            status[name] = {"ok": False, "error": f"{type(e).__name__}: {e}"[:300]}
+            print(f"!! {name} failed; keeping the previous data for it")
+
+    step("Census 1-year (counties, California, US)", update_main, "acs_data.csv", "acs1", COUNTIES)
+    step("Census 5-year (cities)", update_main, "acs_data_cities.csv", "acs5", CITIES)
+    step("Census rent and income brackets", update_extra)
+    step("Census 5-year (all California counties)", update_counties_5yr)
+    step("Zillow, mortgage rates and inflation", update_market)
     # Redraw the graphs and rebuild the website's data files.
-    run("acs_income_vs_home_value.py", "counties")
-    run("acs_income_vs_home_value.py", "cities")
-    run("affordability_donuts.py", "counties")
-    run("affordability_donuts.py", "cities")
-    run("q1_santa_barbara_ratio.py")
-    run("-c", "import fetch_extra_data as f; f.build_map()")
-    run("build_site_data.py")
+    step("Graphs: income and home value (counties)", run, "acs_income_vs_home_value.py", "counties")
+    step("Graphs: income and home value (cities)", run, "acs_income_vs_home_value.py", "cities")
+    step("Graphs: monthly cost (counties)", run, "affordability_donuts.py", "counties")
+    step("Graphs: monthly cost (cities)", run, "affordability_donuts.py", "cities")
+    step("Graphs: research question 1", run, "q1_santa_barbara_ratio.py")
+    step("California county map", run, "-c", "import fetch_extra_data as f; f.build_map()")
+    step("Website data", run, "build_site_data.py")
+
+    counties = pd.read_csv(HERE / "acs_data.csv")
+    cities = pd.read_csv(HERE / "acs_data_cities.csv")
+    zil = pd.read_csv(HERE / "zillow_zhvi_monthly.csv")
+    ca5 = pd.read_csv(HERE / "ca_counties_5yr.csv")
+    failed = [k for k, v in status.items() if not v["ok"]]
+    out = {
+        "updated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
+        "census_year": int(counties.year.max()), "city_year": int(cities.year.max()),
+        "map_years": f"{int(ca5.year.iloc[0]) - 4}–{int(ca5.year.iloc[0])}", "zillow_through": str(zil.month.max()),
+        "ok": not failed, "failed": failed, "steps": status,
+    }
+    (HERE / "data" / "status.json").write_text(json.dumps(out, indent=1))
+    print("\nStatus:", "all steps succeeded" if not failed else f"{len(failed)} step(s) failed: {', '.join(failed)}")
 
 
 if __name__ == "__main__":

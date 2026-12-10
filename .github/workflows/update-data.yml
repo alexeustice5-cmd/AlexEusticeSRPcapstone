@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
 
 concurrency:
   group: update-data
@@ -34,7 +35,26 @@ jobs:
           MPLBACKEND: Agg
         run: uv run python update_data.py
 
+      - name: Report problems (opens a GitHub issue, which emails the owner; closes it once fixed)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="Automatic data update needs attention"
+          OPEN=$(gh issue list --repo "${{ github.repository }}" --state open --search "in:title $TITLE" --json number --jq '.[0].number // empty')
+          if [ -f data/status.json ] && [ "$(jq -r .ok data/status.json)" = "true" ] && [ "${{ job.status }}" = "success" ]; then
+            if [ -n "$OPEN" ]; then gh issue close "$OPEN" --repo "${{ github.repository }}" --comment "Fixed: the update on $(date -u +%Y-%m-%d) succeeded."; fi
+            exit 0
+          fi
+          BODY="The automatic update on $(date -u +%Y-%m-%d) had a problem. The website keeps showing the last good data until it is fixed.
+
+          Failed steps: $(jq -r '.failed | join(", ")' data/status.json 2>/dev/null || echo "the whole update")
+
+          Run log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --repo "${{ github.repository }}" --body "$BODY"; else gh issue create --repo "${{ github.repository }}" --title "$TITLE" --body "$BODY"; fi
+
       - name: Save changes and republish the website
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

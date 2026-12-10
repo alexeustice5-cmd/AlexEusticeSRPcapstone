@@ -1,0 +1,47 @@
+{
+ "updated": "2026-12-10T02:54+00:00",
+ "census_year": 2025,
+ "city_year": 2024,
+ "map_years": "2020\u20132024",
+ "zillow_through": "2026-10",
+ "ok": true,
+ "failed": [],
+ "steps": {
+  "Census 1-year (counties, California, US)": {
+   "ok": true
+  },
+  "Census 5-year (cities)": {
+   "ok": true
+  },
+  "Census rent and income brackets": {
+   "ok": true
+  },
+  "Census 5-year (all California counties)": {
+   "ok": true
+  },
+  "Zillow, mortgage rates and inflation": {
+   "ok": true
+  },
+  "Graphs: income and home value (counties)": {
+   "ok": true
+  },
+  "Graphs: income and home value (cities)": {
+   "ok": true
+  },
+  "Graphs: monthly cost (counties)": {
+   "ok": true
+  },
+  "Graphs: monthly cost (cities)": {
+   "ok": true
+  },
+  "Graphs: research question 1": {
+   "ok": true
+  },
+  "California county map": {
+   "ok": true
+  },
+  "Website data": {
+   "ok": true
+  }
+ }
+}

@@ -21,6 +21,10 @@ To edit on github.com, open the file, click the pencil icon, make your changes, 
 
 **Automatic:** on the 1st and 15th of every month, GitHub runs `update_data.py` (see `.github/workflows/update-data.yml`). It adds any newly released Census years, refreshes Zillow, mortgage rates and inflation, redraws every graph and commits the result, which republishes the website. To run it right away, open the repository's **Actions** tab, choose **Update data**, then **Run workflow**.
 
+It runs on its own: if one data source fails, the rest still update, the website keeps the last good numbers for the broken source, and GitHub opens an issue titled *Automatic data update needs attention* (which emails you). The issue closes itself once an update succeeds. `data/status.json` records what each run did, and the website shows its date.
+
+In `content/page.json`, write `{census_year}`, `{city_year}`, `{map_years}` or `{zillow_month}` in any caption or text and the website fills in the newest year, so captions never go out of date.
+
 **On your computer:** `uv run python update_data.py` does the same thing; then commit and push.
 
 To rebuild everything from scratch instead, run these from this folder, then commit and push the changed files:
