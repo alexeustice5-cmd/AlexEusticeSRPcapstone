@@ -275,77 +275,6 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
 .cite p { margin: 0; font-size: 15px; }
 .footer { border-top: 0; padding-top: 0; }
 
-
-/* ---------- Journal article page: navy masthead, contents and tools columns, boxed figures ---------- */
-:root { --navy: #002147; --navy-2: #0c3563; --link: #0b5fa5; --fig-line: #c9ced6; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --navy: #0a1a33; --navy-2: #13294b; --link: #8bbcff; --fig-line: #39404b; } }
-a { color: var(--link); }
-.site-head { background: var(--navy); color: #fff; }
-.mh-inner { max-width: 1360px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-.masthead .mh-inner { min-height: 62px; }
-.mh-brand { display: inline-flex; gap: 10px; align-items: center; color: #fff; text-decoration: none; font: 600 21px var(--serif); margin-right: auto; }
-.mh-brand svg { width: 22px; height: 22px; }
-.mh-links { display: flex; gap: 18px; font: 500 13.5px var(--font); }
-.mh-links a { color: #fff; opacity: .88; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-.mh-links a:hover { opacity: 1; text-decoration: underline; }
-.subnav { background: var(--navy-2); border-top: 1px solid rgba(255, 255, 255, .12); }
-.subnav .mh-inner { min-height: 46px; flex-wrap: nowrap; }
-.subnav nav { display: flex; overflow-x: auto; margin-right: auto; scrollbar-width: none; }
-.subnav nav a { color: #fff; text-decoration: none; font: 600 13.5px var(--font); padding: 13px 12px; white-space: nowrap; }
-.subnav nav a:hover { background: rgba(255, 255, 255, .1); }
-.subnav .seg { background: transparent; border-color: rgba(255, 255, 255, .35); flex: none; }
-.subnav .seg button { color: rgba(255, 255, 255, .8); }
-.subnav .seg button[aria-pressed="true"] { background: #fff; color: var(--navy); }
-.page { padding-top: 30px; }
-.layout { grid-template-columns: 210px minmax(0, 1fr) 180px; gap: 36px; }
-@media (max-width: 1200px) { .layout { grid-template-columns: 200px minmax(0, 1fr); } .tools { display: none; } }
-@media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
-.sidenav { top: 16px; border-top: 3px solid var(--navy); padding-top: 12px; max-height: calc(100vh - 32px); }
-.sidenav .side-title { font: 700 15px var(--font); color: var(--fg); padding: 0 10px 8px; }
-.sidenav a { border-radius: 0; padding: 6px 10px; }
-.sidenav a:hover { background: none; color: var(--link); }
-.sidenav a[aria-current="true"] { background: none; color: var(--link); box-shadow: inset 3px 0 0 var(--link); }
-.intro { scroll-margin-top: 16px; }
-.tag { display: none; }
-h2 { font-family: var(--font); font-weight: 700; font-size: clamp(21px, 2.4vw, 25px); line-height: 1.3; }
-.intro h2::before { color: var(--fg); font-weight: 700; }
-h2.plain::before { content: none; counter-increment: none; }
-.paper-head { gap: 12px; }
-.article-type { font: 600 13px var(--font); color: var(--muted); }
-.paper-head h1 { font-size: clamp(30px, 4vw, 40px); }
-.authors { margin: 0; font: 600 15px var(--font); }
-.authors a { text-decoration: none; } .authors a:hover { text-decoration: underline; }
-.meta { margin: 0; font: 14px var(--font); color: var(--muted); }
-.abstract { border-left: 0; padding: 18px 0 0; border-top: 1px solid var(--line); gap: 8px; }
-.abstract h2 { font-size: 20px; }
-.keywords { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 14px var(--font); }
-.keywords b { margin-right: 4px; }
-.keywords span { border: 1px solid var(--line); padding: 2px 10px; border-radius: 2px; color: var(--link); background: var(--window); }
-.tool, .graph { border: 1px solid var(--fig-line); border-radius: 0; }
-.tool::before, .graph::before { content: "Figure " counter(fig) "."; text-transform: none; letter-spacing: 0; font: 700 14px var(--font); color: var(--fg); }
-.dl button, .dl a { border: 0; background: none; color: var(--link); padding: 2px 4px; font-weight: 600; }
-.dl button:hover, .dl a:hover { background: none; text-decoration: underline; color: var(--link); }
-.pill, .btn, .seg, .select { border-radius: 2px; }
-.seg button { border-radius: 1px; }
-.side { border-radius: 0; border-color: var(--fig-line); }
-.finding { border-top-color: var(--navy); }
-.tools { position: sticky; top: 16px; align-self: start; display: grid; gap: 18px; font-family: var(--font); }
-.tool-group { display: grid; border-top: 3px solid var(--navy); }
-.tool-btn { display: flex; gap: 10px; align-items: center; padding: 11px 4px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--fg); font: 600 14px var(--font); text-decoration: none; cursor: pointer; text-align: left; }
-.tool-btn svg { color: var(--link); flex: none; }
-.tool-btn:hover { color: var(--link); }
-.tool-box { border: 1px solid var(--line); padding: 12px; font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
-.tool-box h4 { text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--fg); }
-.tool-box p { margin: 0; }
-.tool-box a { text-decoration: none; } .tool-box a:hover { text-decoration: underline; }
-.cite { border-top: 1px solid var(--line); }
-.site-foot { background: var(--navy); color: rgba(255, 255, 255, .85); margin-top: 24px; }
-.site-foot .mh-inner { padding-top: 28px; padding-bottom: 32px; display: grid; gap: 8px; font: 13.5px var(--font); }
-.site-foot .mh-brand { font-size: 18px; }
-.site-foot a { color: #fff; }
-.footer { display: none; }
-@media print { .site-head, .tools, .site-foot { display: none !important; } .tool, .graph { border-color: #bbb; } }
-
 /* Print / Save as PDF: light colors, no navigation or controls, keep figures whole. */
 @media print {
   :root, :root:not([data-theme="light"]) {
@@ -915,16 +844,13 @@ h2.plain::before { content: none; counter-increment: none; }
   // ---------- page sections ----------
   // "Alex Eustice" -> "Eustice, A." for the APA-style citation.
   const apaName = (n) => { const w = n.trim().split(/\s+/); return w.length < 2 ? n : `${w[w.length - 1]}, ${w.slice(0, -1).map((x) => x[0].toUpperCase() + ".").join(" ")}`; };
-  const KEYWORDS = ["housing affordability", "price-to-income ratio", "Santa Barbara County", "Central Coast", "American Community Survey", "Zillow Home Value Index"];
   function overview() {
     const qs = page.questions, sb = monthlySeries("Santa Barbara County"), through = sb.length ? monthName(sb[sb.length - 1][2]) : "";
     return `<div class="block"><header class="intro paper-head" id="overview">
-        <span class="article-type">Research Article</span>
+        <span class="tag">SRP capstone research project</span>
         <h1>${esc(page.title)}</h1>
-        ${page.author ? `<p class="authors"><a href="#cite">${esc(page.author)}</a></p>` : ""}
-        <p class="meta"><i>SRP Capstone Research Project</i>, ${new Date().getFullYear()} · Census estimates through ${LAST} · market data through ${through}</p>
-        <div class="abstract"><h2 class="plain">Abstract</h2><p>${esc(page.subtitle)}</p></div>
-        <div class="keywords"><b>Keywords:</b>${KEYWORDS.map((k) => `<span>${k}</span>`).join("")}</div>
+        <p class="byline">${page.author ? `${esc(page.author)} · ` : ""}Census estimates through ${LAST} · market data through ${through} · updated automatically</p>
+        <div class="abstract"><h4>Abstract</h4><p>${esc(page.subtitle)}</p></div>
       </header>
       <div><h4 style="margin-bottom:12px">Key findings · Santa Barbara County${real ? ` · ${BASE} dollars` : ""}</h4>${findings()}</div>
       <div class="panel"><div class="app">
@@ -1028,8 +954,8 @@ h2.plain::before { content: none; counter-increment: none; }
   const EXPLORE = [["compare", "Compare places"], ["monthly", "By month"], ["map", "California map"], ["rent", "Rent or buy"], ["afford", "Who can afford"], ["years", "Year by year"], ["calculator", "Calculator"]];
   function sidenav() {
     const link = (id, inner) => `<a href="#${id}" data-sec="${id}">${inner}</a>`;
-    return `<nav class="sidenav" aria-label="Article contents"><div class="side-title">Article Contents</div>
-      ${link("overview", "Abstract")}<div class="side-label">Explore</div>${EXPLORE.map(([id, t]) => link(id, t)).join("")}
+    return `<nav class="sidenav" aria-label="Page sections">
+      ${link("overview", "Overview")}<div class="side-label">Explore</div>${EXPLORE.map(([id, t]) => link(id, t)).join("")}
       <div class="side-label">Research questions</div>
       ${page.questions.map((q, i) => link(`q${i + 1}`, `<span class="n">${i + 1}</span>Question ${i + 1}<i class="st ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}" title="${esc(STATUS[q.status] || "")}"></i>`)).join("")}
       <div class="rule"></div>${link("graphs", "Graphs")}${link("methods", "Sources and methods")}</nav>`;
@@ -1038,15 +964,12 @@ h2.plain::before { content: none; counter-increment: none; }
     const y = window.scrollY;
     stopPlay();
     const map = mapSection();
-    const sbm = monthlySeries("Santa Barbara County"), through = sbm.length ? monthName(sbm[sbm.length - 1][2]) : "";
-    document.getElementById("app").innerHTML = `<header class="site-head">
-        <div class="masthead"><div class="mh-inner"><a class="mh-brand" href="#overview">${houseIcon}<span>Central Coast Housing Research</span></a>
-          <nav class="mh-links" aria-label="Site links"><a href="app.html">Mobile app</a><a href="https://github.com/${REPO}" target="_blank" rel="noopener">Data &amp; code</a>
-            <a href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil} Edit</a></nav></div></div>
-        <div class="subnav"><div class="mh-inner"><nav aria-label="Sections"><a href="#overview">Article</a><a href="#compare">Explore the data</a><a href="#q1">Research questions</a><a href="#graphs">Figures</a><a href="#methods">Methods</a><a href="#cite">Cite</a></nav>
-          <span class="seg" role="group" aria-label="Dollar amounts"><button type="button" data-real="0" aria-pressed="${!real}" title="Dollars as reported each year">Nominal $</button><button type="button" data-real="1" aria-pressed="${real}" title="Adjusted for inflation with the Consumer Price Index">${BASE} $</button></span></div></div>
-      </header>
-      <div class="page">
+    document.getElementById("app").innerHTML = `<div class="page">
+      <div class="topwrap"><div class="topbar"><a class="brand" href="#overview"><span class="brand-mark">${houseIcon}</span>Central Coast Housing</a>
+        <span class="seg" role="group" aria-label="Dollar amounts"><button type="button" data-real="0" aria-pressed="${!real}" title="Dollars as reported each year">Nominal $</button><button type="button" data-real="1" aria-pressed="${real}" title="Adjusted for inflation with the Consumer Price Index">${BASE} $</button></span>
+        <a class="btn" href="app.html" title="Open the mobile app">Mobile app</a>
+        <button class="btn" type="button" id="print" title="Print, or choose Save as PDF">Print / PDF</button>
+        <a class="btn" href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil}Edit on GitHub</a></div></div>
       <div class="layout">${sidenav()}<main class="main">
         ${overview()}${compareSection()}${monthlySection()}${map.html}${rentSection()}${affordSection()}${yearsSection()}${calcSection()}
         ${page.questions.map(questionSection).join("")}
@@ -1056,36 +979,13 @@ h2.plain::before { content: none; counter-increment: none; }
         <section class="intro wide" id="methods"><div class="tagrow"><span class="tag"><i class="dot"></i>Sources and methods</span>
             <a class="btn small" href="${editUrl(page.notes)}" target="_blank" rel="noopener">${pencil}Edit</a></div>
           <h2>Sources and methods</h2><div class="prose">${markdown(notes)}</div></section>
-        <section class="cite" id="cite"><h4>Suggested citation</h4>
+        <section class="cite"><h4>Suggested citation</h4>
           <p>${page.author ? `${esc(apaName(page.author))} ` : ""}(${new Date().getFullYear()}). <i>${esc(page.title)}</i>. SRP capstone research project. ${esc(location.origin + location.pathname)}</p></section>
         <footer class="footer"><span>Data: U.S. Census Bureau American Community Survey; Zillow Research; Freddie Mac and the Bureau of Labor Statistics via FRED.</span>
           <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Source on GitHub</a></footer>
-      </main>${tools(through)}</div></div>
-      <footer class="site-foot"><div class="mh-inner"><span class="mh-brand">${houseIcon}<span>Central Coast Housing Research</span></span>
-        <span>${page.author ? `${esc(page.author)} · ` : ""}SRP capstone research project · data updated automatically twice a month</span>
-        <span><a href="#methods">Sources and methods</a> · <a href="app.html">Mobile app</a> · <a href="https://github.com/${REPO}" target="_blank" rel="noopener">Data and code on GitHub</a></span></div></footer>`;
+      </main></div></div>`;
     drawAll(); wireMap(map.ranked); updateActive();
     window.scrollTo({ top: y, behavior: "instant" });
-  }
-  const pdfIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9.5 1.5V5H13" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-  const quoteIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 9.5c0-3 1.5-5 4-5.5M9 9.5c0-3 1.5-5 4-5.5M3 9.5h3.5V13H3zM9 9.5h3.5V13H9z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-  const shareIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="12" cy="3.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="4" cy="8" r="1.8" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12.5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="m5.6 7.1 4.8-2.7M5.6 8.9l4.8 2.7" stroke="currentColor" stroke-width="1.3"/></svg>`;
-  const phoneIcon = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M7 12.3h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>`;
-  function tools(through) {
-    return `<aside class="tools" aria-label="Article tools">
-      <div class="tool-group"><button class="tool-btn" type="button" data-action="print">${pdfIcon}PDF</button>
-        <a class="tool-btn" href="#cite">${quoteIcon}Cite</a>
-        <button class="tool-btn" type="button" data-action="share">${shareIcon}<span>Share</span></button>
-        <a class="tool-btn" href="app.html">${phoneIcon}Mobile app</a></div>
-      <div class="tool-box"><h4>Data currency</h4><p>Census estimates through ${LAST}</p><p>Zillow values through ${esc(through)}</p><p>Updated automatically on the 1st and 15th of each month.</p></div>
-      <div class="tool-box"><h4>Explore</h4>${EXPLORE.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</div>
-    </aside>`;
-  }
-  async function share(btn) {
-    const url = location.origin + location.pathname, label = btn.querySelector("span");
-    try { if (navigator.share) { await navigator.share({ title: page.title, url }); return; } await navigator.clipboard.writeText(url); label.textContent = "Link copied"; }
-    catch (e) { label.textContent = "Copy failed"; }
-    setTimeout(() => { label.textContent = "Share"; }, 2000);
   }
   function drawAll() { drawOverview(); drawCompare(); drawMonthly(); drawRent(); drawAfford(); drawYears(); drawCalc(); }
 
@@ -1120,8 +1020,7 @@ h2.plain::before { content: none; counter-increment: none; }
     if (t.dataset.csv) return exportCsv(t.dataset.csv);
     if (t.dataset.preset) return presetCalc(t.dataset.preset);
     if (t.dataset.real) { real = t.dataset.real === "1"; return render(); }
-    if (t.dataset.action === "print") return window.print();
-    if (t.dataset.action === "share") return share(t);
+    if (t.id === "print") return window.print();
     if (t.id === "play") return togglePlay();
     if (t.dataset.set) {
       const [set, redraw] = SETS[t.dataset.set], key = t.dataset.key;
