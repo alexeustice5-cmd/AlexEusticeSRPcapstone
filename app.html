@@ -14,6 +14,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">
+<script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 /* Mobile app for the Central Coast Housing research site. Full screen on phones; shown in a phone frame on wide screens. */
 :root {
@@ -27,13 +28,20 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0e1014; --card: #171a20; --sunken: #20242c; --fg: #eceef2; --muted: #a2a8b6; --faint: #737a89; --line: #2a2f38;
     --accent: #7ea2ff; --accent-soft: #1d2a45; --good: #4cc27a; --warn: #f08a5d;
     --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9f7fe3; --s7: #8e98a8;
     --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
     --frame: #050608; color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+    --bg: #0e1014; --card: #171a20; --sunken: #20242c; --fg: #eceef2; --muted: #a2a8b6; --faint: #737a89; --line: #2a2f38;
+    --accent: #7ea2ff; --accent-soft: #1d2a45; --good: #4cc27a; --warn: #f08a5d;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9f7fe3; --s7: #8e98a8;
+    --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
+    --frame: #050608; color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
@@ -439,8 +447,18 @@ details .fields { display: grid; gap: 12px; margin-top: 12px; }
         <a href="./#methods">Sources and methods</a>
         <a href="https://github.com/alexeustice5-cmd/AlexEusticeSRPcapstone" target="_blank" rel="noopener">Data and code on GitHub</a></section>
       <section class="card"><h3>Data</h3><p class="muted" style="font-size:13.5px">U.S. Census Bureau American Community Survey (estimates through ${LAST}), Zillow Home Value Index (through ${monthName(m[m.length - 1].key)}), Freddie Mac mortgage rates and the Consumer Price Index. Updated automatically twice a month.</p></section>
+      <section class="card"><div class="row"><h3>Appearance</h3>
+        <div class="seg" role="group" aria-label="Theme" style="min-width:170px"><button data-theme-set="light" aria-pressed="${!isDark()}">Light</button><button data-theme-set="dark" aria-pressed="${isDark()}">Dark</button></div></div>
+        <p class="faint">Also applies to the website on this device.</p></section>
       <section class="card"><h3>Install the app</h3><p class="muted" style="font-size:13.5px">iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>. Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen and works offline with the last data it loaded.</p></section>
       ${PAGE && PAGE.author ? `<p class="cite">Cite as: ${esc(PAGE.author.split(" ").slice(-1)[0])}, ${esc(PAGE.author[0])}. (${new Date().getFullYear()}). <i>${esc(PAGE.title)}</i>. SRP capstone research project.</p>` : ""}`;
+  }
+
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  function setTheme(t) {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("theme", t); } catch (e) {}
+    document.querySelectorAll("[data-theme-set]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
   }
 
   // ---------- shell ----------
@@ -464,6 +482,7 @@ details .fields { display: grid; gap: 12px; margin-top: 12px; }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tab) return go(b.dataset.tab);
+    if (b.dataset.themeSet) return setTheme(b.dataset.themeSet);
     if (b.dataset.place) { S.place = b.dataset.place; render("home", true); render("trends", true); return; }
     if (b.dataset.metric) { S.metric = b.dataset.metric; render("trends", true); return; }
     if (b.dataset.preset) return preset(b.dataset.preset);

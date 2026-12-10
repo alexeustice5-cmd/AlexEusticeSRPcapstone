@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap">
+<script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
 /* Layout: left section nav + marketing-style sections. Each = pill label, tight headline, grey subtext, then an app window on a soft gradient panel with halftone dots. */
 :root {
@@ -30,6 +31,13 @@
     --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+    --bg: #0f1115; --panel-a: #17213a; --panel-b: #14171d; --dots: #8a9a1e; --window: #181b21; --sunken: #1f232b;
+    --fg: #eceef2; --muted: #a2a8b6; --faint: #747b8a; --line: #2a2f38; --accent: #7ea2ff; --chip: #1f232b; --done: #4cc27a; --warn: #f08a5d;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9f7fe3; --s7: #8e98a8;
+    --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .35); color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -277,7 +285,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
 
 /* Print / Save as PDF: light colors, no navigation or controls, keep figures whole. */
 @media print {
-  :root, :root:not([data-theme="light"]) {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] {
     --bg: #fff; --panel-a: #fff; --panel-b: #fff; --window: #fff; --sunken: #f4f5f7; --fg: #111; --muted: #444; --faint: #777; --line: #ddd; --accent: #2a59d6;
     --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #8a63d2; --s7: #7c8798;
     --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c; color-scheme: light;
@@ -968,6 +976,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
       <div class="topwrap"><div class="topbar"><a class="brand" href="#overview"><span class="brand-mark">${houseIcon}</span>Central Coast Housing</a>
         <span class="seg" role="group" aria-label="Dollar amounts"><button type="button" data-real="0" aria-pressed="${!real}" title="Dollars as reported each year">Nominal $</button><button type="button" data-real="1" aria-pressed="${real}" title="Adjusted for inflation with the Consumer Price Index">${BASE} $</button></span>
         <a class="btn" href="app.html" title="Open the mobile app">Mobile app</a>
+        <button class="btn" type="button" data-action="theme" id="theme-btn">${themeLabel()}</button>
         <button class="btn" type="button" id="print" title="Print, or choose Save as PDF">Print / PDF</button>
         <a class="btn" href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil}Edit on GitHub</a></div></div>
       <div class="layout">${sidenav()}<main class="main">
@@ -987,6 +996,19 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
     drawAll(); wireMap(map.ranked); updateActive();
     window.scrollTo({ top: y, behavior: "instant" });
   }
+  // Light / dark theme switch. The choice is saved on this device and shared with the mobile app.
+  const sunIcon = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+  const moonIcon = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const themeLabel = () => isDark() ? `${sunIcon}Light mode` : `${moonIcon}Dark mode`;
+  function toggleTheme(btn) {
+    const next = isDark() ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+    btn.innerHTML = themeLabel();
+    btn.setAttribute("aria-label", `Switch to ${isDark() ? "light" : "dark"} mode`);
+  }
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => { const b = document.getElementById("theme-btn"); if (b) b.innerHTML = themeLabel(); });
   function drawAll() { drawOverview(); drawCompare(); drawMonthly(); drawRent(); drawAfford(); drawYears(); drawCalc(); }
 
   function updateActive() {
@@ -1020,6 +1042,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
     if (t.dataset.csv) return exportCsv(t.dataset.csv);
     if (t.dataset.preset) return presetCalc(t.dataset.preset);
     if (t.dataset.real) { real = t.dataset.real === "1"; return render(); }
+    if (t.dataset.action === "theme") return toggleTheme(t);
     if (t.id === "print") return window.print();
     if (t.id === "play") return togglePlay();
     if (t.dataset.set) {
