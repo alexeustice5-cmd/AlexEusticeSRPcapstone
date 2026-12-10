@@ -67,4 +67,3 @@ jobs:
           fi
           git commit -m "Automatic data update ($(date -u +%Y-%m-%d))"
           git push
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
