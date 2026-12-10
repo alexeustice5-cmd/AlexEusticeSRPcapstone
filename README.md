@@ -4,6 +4,8 @@ Home values and household incomes in Santa Barbara, Ventura and San Luis Obispo,
 
 **Website:** https://alexeustice5-cmd.github.io/AlexEusticeSRPcapstone/
 
+**Mobile app:** https://alexeustice5-cmd.github.io/AlexEusticeSRPcapstone/app.html (open it on a phone and choose Add to Home Screen to install). It reads the same data files as the website, so it updates automatically too.
+
 ## Updating the website
 
 Every change saved on GitHub updates the website automatically, usually within a minute or two.

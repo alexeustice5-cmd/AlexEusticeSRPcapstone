@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central Coast Housing</title>
+<meta name="description" content="Mobile app: home values, incomes and affordability in Santa Barbara, Ventura and San Luis Obispo counties.">
+<meta name="theme-color" content="#1f4e8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CC Housing">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Mobile app for the Central Coast Housing research site. Full screen on phones; shown in a phone frame on wide screens. */
+:root {
+  --bg: #f4f5f7; --card: #ffffff; --sunken: #eef0f3; --fg: #15181e; --muted: #5f6675; --faint: #9399a6; --line: #e3e6eb;
+  --accent: #1f4e8c; --accent-soft: #e5edf8; --good: #157f3b; --warn: #b4501c;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #8a63d2; --s7: #7c8798;
+  --m1: #e3ecfb; --m2: #bfd3f6; --m3: #93b4ee; --m4: #6290e0; --m5: #3768c8; --m6: #1d428c;
+  --frame: #d9dde4;
+  --sans: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1014; --card: #171a20; --sunken: #20242c; --fg: #eceef2; --muted: #a2a8b6; --faint: #737a89; --line: #2a2f38;
+    --accent: #7ea2ff; --accent-soft: #1d2a45; --good: #4cc27a; --warn: #f08a5d;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #9f7fe3; --s7: #8e98a8;
+    --m1: #262d3b; --m2: #263a63; --m3: #284c8f; --m4: #2c5fbd; --m5: #3a78e0; --m6: #6a9dff;
+    --frame: #050608; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body { font: 15px/1.45 var(--sans); color: var(--fg); background: var(--bg); -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* Phone: full screen on small screens, framed device on large ones */
+.phone { position: relative; width: 100%; height: 100dvh; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+@media (min-width: 600px) {
+  body { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: radial-gradient(circle at 30% 20%, var(--accent-soft), var(--bg) 60%); }
+  .phone { width: 390px; height: min(844px, calc(100vh - 48px)); border-radius: 52px; border: 12px solid #111317; box-shadow: 0 30px 80px rgba(10, 20, 40, .25), 0 0 0 2px var(--frame); }
+  .phone::before { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 110px; height: 30px; border-radius: 20px; background: #111317; z-index: 20; }
+  .statusbar { display: flex !important; }
+  .side-note { display: block !important; }
+}
+.statusbar { display: none; justify-content: space-between; align-items: center; padding: 16px 28px 4px; font-size: 14px; font-weight: 600; flex: none; }
+.side-note { display: none; position: fixed; left: 24px; bottom: 20px; max-width: 280px; font-size: 13px; color: var(--muted); }
+.side-note a { color: var(--accent); }
+
+/* Screens */
+.views { position: relative; flex: 1; min-height: 0; }
+.view { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: max(14px, env(safe-area-inset-top)) 16px 24px; display: grid; gap: 14px; align-content: start; grid-auto-rows: max-content; }
+.view[aria-hidden="true"] { visibility: hidden; opacity: 0; transform: translateY(8px); pointer-events: none; }
+.view { transition: opacity .22s ease, transform .22s ease, visibility .22s; }
+@media (prefers-reduced-motion: reduce) { .view { transition: none; } }
+@media (min-width: 600px) { .view { padding-top: 10px; } }
+
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1, h2 { margin: 0; font-family: var(--serif); letter-spacing: -0.01em; }
+h1 { font-size: 30px; line-height: 1.1; }
+h2 { font-size: 19px; line-height: 1.2; }
+h3 { margin: 0; font-size: 14px; font-weight: 600; }
+p { margin: 0; }
+.muted { color: var(--muted); } .faint { color: var(--faint); font-size: 12.5px; }
+.head { display: grid; gap: 4px; padding-top: 4px; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 7px 13px; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--sunken); border-radius: 12px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: none; border-radius: 9px; padding: 7px 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--fg); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+.card { background: var(--card); border-radius: 18px; padding: 16px; display: grid; gap: 10px; border: 1px solid var(--line); }
+.hero .big { font-family: var(--serif); font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.delta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--sunken); }
+.delta.up { color: var(--warn); } .delta.down { color: var(--good); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px; display: grid; gap: 3px; align-content: start; }
+.tile .v { font-family: var(--serif); font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+.tile .l { font-size: 12px; color: var(--muted); }
+.tile .s { font-size: 11.5px; color: var(--faint); }
+.bar { height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s ease; }
+
+.donut-row { display: grid; grid-template-columns: 128px 1fr; gap: 14px; align-items: center; }
+.donut svg { display: block; width: 100%; height: auto; }
+.donut text.t { fill: var(--fg); font: 700 17px var(--serif); }
+.donut text.s { fill: var(--muted); font: 500 10px var(--sans); }
+.legend { display: grid; gap: 6px; font-size: 13px; }
+.legend div { display: flex; justify-content: space-between; gap: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); }
+.legend i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Charts */
+.readout { display: grid; gap: 2px; min-height: 44px; }
+.readout .when { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+.readout .vals { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.readout .vals span { display: inline-flex; align-items: center; gap: 6px; }
+.readout .vals b { font-variant-numeric: tabular-nums; }
+.readout i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.chart { touch-action: pan-y; user-select: none; }
+.chart svg { display: block; width: 100%; }
+.chart text { fill: var(--faint); font: 10.5px var(--sans); }
+
+/* Map */
+.map { position: relative; }
+.map svg { display: block; width: 100%; height: auto; }
+.map path { stroke: var(--card); stroke-width: .8; cursor: pointer; }
+.map path.ours { stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 3 2; }
+.map path.sel { stroke: var(--fg); stroke-width: 2.4; stroke-dasharray: none; }
+.scale { display: flex; gap: 3px; align-items: center; font-size: 11px; color: var(--muted); }
+.scale i { flex: 1; height: 8px; border-radius: 2px; }
+.list { display: grid; }
+.list button { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.list button:last-child { border-bottom: 0; }
+.list .rk { color: var(--faint); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.list .ours { font-weight: 600; }
+.list b { font-variant-numeric: tabular-nums; }
+
+/* Calculator */
+.field { display: grid; gap: 4px; }
+.field label { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); }
+.field label b { color: var(--fg); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 26px; }
+details { border-top: 1px solid var(--line); padding-top: 10px; }
+summary { font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--muted); font-weight: 400; font-size: 18px; line-height: 1; }
+details[open] summary::after { content: "−"; }
+details .fields { display: grid; gap: 12px; margin-top: 12px; }
+.verdict { border-radius: 12px; padding: 10px 12px; font-size: 13.5px; background: var(--sunken); }
+.verdict.ok b { color: var(--good); } .verdict.bad b { color: var(--warn); }
+.kv { display: grid; gap: 8px; font-size: 13.5px; margin: 0; }
+.kv div { display: flex; justify-content: space-between; gap: 10px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kv .total { border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* About */
+.qs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: q; }
+.qs li { counter-increment: q; display: grid; grid-template-columns: 26px 1fr; gap: 8px; font-size: 14px; }
+.qs li::before { content: counter(q); width: 22px; height: 22px; border-radius: 7px; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.status { font-size: 11.5px; font-weight: 600; color: var(--faint); margin-top: 2px; display: block; }
+.status.draft { color: var(--accent); } .status.done { color: var(--good); }
+.links { display: grid; gap: 8px; }
+.links a { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--sunken); color: var(--fg); text-decoration: none; font-weight: 500; font-size: 14px; }
+.links a::after { content: "›"; color: var(--muted); font-size: 18px; }
+.cite { font-size: 13px; color: var(--muted); }
+
+/* Bottom navigation */
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(5, 1fr); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 6px 4px max(8px, env(safe-area-inset-bottom)); }
+.tabbar button { border: 0; background: none; display: grid; justify-items: center; gap: 2px; padding: 4px 0; font-size: 10.5px; font-weight: 600; color: var(--faint); }
+.tabbar svg { width: 24px; height: 24px; }
+.tabbar button[aria-current="page"] { color: var(--accent); }
+.tabbar button:active svg { transform: scale(.9); }
+@media (min-width: 600px) { .tabbar { padding-bottom: 22px; border-radius: 0 0 40px 40px; } }
+
+.toast { position: absolute; left: 16px; right: 16px; bottom: 86px; background: var(--fg); color: var(--bg); padding: 10px 14px; border-radius: 12px; font-size: 13.5px; z-index: 30; opacity: 0; transform: translateY(8px); transition: .25s; pointer-events: none; }
+.toast.show { opacity: 1; transform: none; }
+.loading { display: grid; place-items: center; height: 100%; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="statusbar" aria-hidden="true"><span id="clock">9:41</span><span>●●● ▮</span></div>
+  <main class="views" id="views"><div class="loading">Loading data…</div></main>
+  <nav class="tabbar" aria-label="App sections" id="tabbar"></nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<p class="side-note">This is the mobile app for the <a href="./">Central Coast Housing research site</a>. On a phone, open this page and choose <b>Add to Home Screen</b> to install it.</p>
+
+<script>
+(() => {
+  const PLACES = [
+    { key: "Santa Barbara County", short: "Santa Barbara", tax: 0.011 },
+    { key: "Ventura County", short: "Ventura", tax: 0.011 },
+    { key: "San Luis Obispo County", short: "San Luis Obispo", tax: 0.011 },
+    { key: "California", short: "California", tax: 0.011 },
+    { key: "United States", short: "United States", tax: 0.009 },
+  ];
+  const OURS = new Set(["Santa Barbara County", "Ventura County", "San Luis Obispo County"]);
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const A = { down: 0.20, insurance: 0.0035, share: 0.28 };
+  const TABS = [
+    ["home", "Home", '<path d="M3.5 10.5 12 3.8l8.5 6.7V20a1 1 0 0 1-1 1H15v-6.5H9V21H4.5a1 1 0 0 1-1-1v-9.5Z"/>'],
+    ["trends", "Trends", '<path d="M3 17.5 9 11l4 4 8-9"/><path d="M15 6h6v6"/>'],
+    ["map", "Map", '<path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/>'],
+    ["calc", "Calculator", '<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>'],
+    ["about", "About", '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'],
+  ];
+
+  let DATA, MAP, PAGE, LAST;
+  const S = { tab: "home", place: "Santa Barbara County", metric: "value", county: "Santa Barbara County",
+    calc: { price: 860000, income: 102000, down: 20, rate: 6.6, tax: 1.1, ins: 0.35, hoa: 0, maint: 1, dep: 0.6, app: 4 } };
+
+  // ---------- formatting ----------
+  const dollars = (v) => v == null || isNaN(v) ? "–" : "$" + Math.round(v).toLocaleString("en-US");
+  const short$ = (v) => v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : "$" + Math.round(v / 1000) + "k";
+  const pct = (v) => v == null || isNaN(v) ? "–" : Math.round(v * 100) + "%";
+  const times = (v) => v == null || isNaN(v) ? "–" : v.toFixed(1) + "×";
+  const signed = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(0) + "%";
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const placeOf = (k) => PLACES.find((p) => p.key === k);
+  const monthName = (key) => { const [y, m] = key.split("-"); return `${MONTHS[+m - 1]} ${y}`; };
+
+  // ---------- data ----------
+  const rows = (k) => DATA.oneYear[k] || [];
+  const lastRow = (k) => { const r = rows(k); return r[r.length - 1]; };
+  function monthly(k) {
+    const m = DATA.monthly[k]; if (!m) return [];
+    const [sy, sm] = m.start.split("-").map(Number);
+    return m.v.map((v, i) => { const t = sy * 12 + sm - 1 + i; return { x: Math.floor(t / 12) + (t % 12) / 12, key: `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, "0")}`, v }; });
+  }
+  const piFactor = (rate, years = 30) => { const r = rate / 12, n = years * 12; return r ? r / (1 - Math.pow(1 + r, -n)) : 1 / n; };
+  function ownCost(v, y, tax) {
+    const rate = DATA.rates[y] / 100, pi = v * (1 - A.down) * piFactor(rate), t = v * tax / 12, ins = v * A.insurance / 12;
+    return { pi, tax: t, ins, total: pi + t + ins, rate };
+  }
+  const EDGES = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100, 125, 150, 200].map((k) => k * 1000);
+  function shareAbove(hh, x) {
+    if (!hh || hh.some((v) => v == null) || !hh[0]) return null;
+    const c = hh.slice(1); let above = 0;
+    for (let i = 0; i < 15; i++) { const lo = EDGES[i], hi = EDGES[i + 1]; if (x <= lo) above += c[i]; else if (x < hi) above += c[i] * (hi - x) / (hi - lo); }
+    const n200 = c[15], n150 = c[14] + n200;
+    if (x <= 200000) above += n200;
+    else if (n200 > 0) { const a = Math.min(3, Math.max(1, Math.log(n150 / n200) / Math.log(4 / 3))); above += n200 * Math.pow(x / 200000, -a); }
+    return above / hh[0];
+  }
+  const affordShare = (k, r) => { const c = ownCost(r.val, r.y, placeOf(k).tax); return shareAbove(r.hh, c.total * 12 / A.share); };
+
+  // ---------- small pieces ----------
+  function donut(parts, size, center, sub) {
+    const total = parts.reduce((s, p) => s + p[1], 0), r = size / 2 - 11, C = 2 * Math.PI * r, m = size / 2;
+    let off = 0, g = `<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--sunken)" stroke-width="14"/>`;
+    for (const [color, v] of parts) {
+      if (!v || v <= 0) continue;
+      const len = v / total * C;
+      g += `<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(${color})" stroke-width="14" stroke-dasharray="${Math.max(0, len - 1.5).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${m} ${m})"/>`;
+      off += len;
+    }
+    return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(center)} ${esc(sub || "")}">${g}<text class="t" x="${m}" y="${m + 3}" text-anchor="middle">${esc(center)}</text>${sub ? `<text class="s" x="${m}" y="${m + 19}" text-anchor="middle">${esc(sub)}</text>` : ""}</svg>`;
+  }
+  const legend = (items) => `<div class="legend">${items.map(([n, c, v]) => `<div><span><i style="background:var(${c})"></i>${n}</span><b>${v}</b></div>`).join("")}</div>`;
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200); }
+  const chips = (cur, attr) => `<div class="chips" role="group" aria-label="Place">${PLACES.map((p) => `<button class="chip" data-${attr}="${esc(p.key)}" aria-pressed="${p.key === cur}">${esc(p.short)}</button>`).join("")}</div>`;
+
+  // ---------- touch-scrub line chart ----------
+  function lineChart(host, readout, series, { fmt, label, gap }) {
+    const W = Math.max(280, host.clientWidth || 340), H = 210, pad = { l: 44, r: 10, t: 10, b: 22 };
+    const all = series.flatMap((s) => s.pts.filter((p) => p.v != null));
+    const x0 = Math.min(...all.map((p) => p.x)), x1 = Math.max(...all.map((p) => p.x)), max = Math.max(...all.map((p) => p.v));
+    const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag, step = (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * mag, top = Math.ceil(max / step) * step;
+    const X = (x) => pad.l + (x - x0) / (x1 - x0 || 1) * (W - pad.l - pad.r), Y = (v) => pad.t + (1 - v / top) * (H - pad.t - pad.b);
+    let g = "";
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${pad.l - 6}" y="${Y(v) + 3.5}" text-anchor="end">${fmt.tick(v)}</text>`;
+    const span = x1 - x0, every = span > 18 ? 5 : span > 8 ? 3 : 2;
+    for (let y = Math.ceil(x0); y <= x1; y++) if ((y - Math.ceil(x0)) % every === 0) g += `<text x="${X(y)}" y="${H - 5}" text-anchor="middle">${y}</text>`;
+    if (gap) g += `<rect x="${X(2019.6)}" y="${pad.t}" width="${X(2020.4) - X(2019.6)}" height="${H - pad.t - pad.b}" fill="var(--sunken)"/>`;
+    for (const s of series) {
+      const pts = s.pts.filter((p) => p.v != null), maxGap = s.step ? s.step * 1.5 : 1.01;
+      let d = "";
+      pts.forEach((p, i) => { d += (i && p.x - pts[i - 1].x <= maxGap ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p.v).toFixed(1); });
+      if (s.fill) { const f = pts[0], l = pts[pts.length - 1]; g += `<path d="${d}L${X(l.x)} ${Y(0)}L${X(f.x)} ${Y(0)}Z" fill="var(${s.color})" opacity=".08"/>`; }
+      g += `<path d="${d}" fill="none" stroke="var(${s.color})" stroke-width="${s.width || 2.2}" stroke-linejoin="round" stroke-linecap="round" ${s.dash ? 'stroke-dasharray="5 4"' : ""}/>`;
+    }
+    g += `<g class="mark" visibility="hidden"><line y1="${pad.t}" y2="${H - pad.b}" stroke="var(--faint)" stroke-dasharray="3 3"/>${series.map((s) => `<circle r="4.5" fill="var(${s.color})" stroke="var(--card)" stroke-width="2"/>`).join("")}</g>`;
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${g}</svg>`;
+    const svg = host.querySelector("svg"), mark = svg.querySelector(".mark"), line = mark.querySelector("line"), dots = [...mark.querySelectorAll("circle")];
+    const near = (pts, x) => pts.reduce((b, p) => p.v != null && Math.abs(p.x - x) < Math.abs(b.x - x) ? p : b, pts.find((p) => p.v != null));
+    const show = (x, active) => {
+      const hits = series.map((s) => near(s.pts, x));
+      const px = X(hits[0].x);
+      line.setAttribute("x1", px); line.setAttribute("x2", px);
+      dots.forEach((c, i) => { const h = hits[i]; const off = Math.abs(h.x - hits[0].x) > (series[i].step || 1); c.setAttribute("cx", X(h.x)); c.setAttribute("cy", Y(h.v)); c.setAttribute("visibility", off ? "hidden" : "visible"); });
+      mark.setAttribute("visibility", active ? "visible" : "hidden");
+      readout.innerHTML = `<span class="when">${esc(fmt.when(hits[0]))}${active ? "" : " · latest"}</span><div class="vals">${series.map((s, i) => `<span><i style="background:var(${s.color})"></i>${esc(s.name)} <b>${esc(fmt.val(hits[i].v))}</b></span>`).join("")}</div>`;
+    };
+    const at = (e) => { const r = svg.getBoundingClientRect(); return x0 + ((e.clientX - r.left) * (W / r.width) - pad.l) / (W - pad.l - pad.r) * (x1 - x0); };
+    host.onpointerdown = host.onpointermove = (e) => { if (e.pointerType === "mouse" && e.buttons === 0 && e.type === "pointerdown") return; show(Math.min(x1, Math.max(x0, at(e))), true); };
+    host.onpointerleave = host.onpointercancel = host.onpointerup = (e) => { if (e.pointerType !== "mouse" || e.type === "pointerleave") show(x1, false); };
+    show(x1, false);
+  }
+
+  // ---------- screens ----------
+  function home() {
+    const k = S.place, p = placeOf(k), r = lastRow(k), m = monthly(k), last = m[m.length - 1];
+    const yearAgo = m[m.length - 13], since = m.find((q) => q.key === "2015-01");
+    const cost = ownCost(r.val, r.y, p.tax), share = affordShare(k, r), costShare = cost.total * 12 / r.inc;
+    const zr = r.z / r.inc, rentRatio = cost.total / r.rent;
+    const chg = last.v / yearAgo.v - 1;
+    return `<header class="head"><span class="eyebrow">Central Coast Housing</span><h1>${esc(p.short)}</h1></header>
+      ${chips(k, "place")}
+      <section class="card hero" aria-label="Typical home value">
+        <div class="row"><h3>Typical home value</h3><span class="faint">${monthName(last.key)} · Zillow</span></div>
+        <div class="row" style="align-items:flex-end"><span class="big num" data-count="${Math.round(last.v)}">${dollars(last.v)}</span>
+          <span class="delta ${chg >= 0 ? "up" : "down"}" title="Change over 12 months">${chg >= 0 ? "▲" : "▼"} ${signed(chg)} in a year</span></div>
+        <div class="chart" id="spark"></div>
+        <p class="faint">${since ? `${signed(last.v / since.v - 1)} since January 2015.` : ""} Drag across the chart to see any month.</p>
+      </section>
+      <div class="tiles">
+        <div class="tile"><span class="l">Median household income</span><span class="v num">${short$(r.inc)}</span><span class="s">${r.y} · Census</span></div>
+        <div class="tile"><span class="l">Price ÷ income</span><span class="v num">${times(zr)}</span><span class="s">3× or less is affordable</span></div>
+        <div class="tile"><span class="l">Could afford the median home</span><span class="v num">${pct(share)}</span><div class="bar" aria-hidden="true"><i style="width:${Math.round((share || 0) * 100)}%"></i></div><span class="s">of households, ${r.y}</span></div>
+        <div class="tile"><span class="l">Median rent</span><span class="v num">${dollars(r.rent)}</span><span class="s">Owning costs ${rentRatio.toFixed(1)}× as much</span></div>
+      </div>
+      <section class="card" aria-label="Monthly cost of the median home">
+        <div class="row"><h3>Monthly cost of the median home</h3><span class="faint">${r.y}</span></div>
+        <div class="donut-row"><div class="donut">${donut([["--s1", cost.pi], ["--s2", cost.tax], ["--s3", cost.ins]], 128, dollars(cost.total), "per month")}</div>
+          ${legend([["Loan", "--s1", dollars(cost.pi)], ["Property tax", "--s2", dollars(cost.tax)], ["Insurance", "--s3", dollars(cost.ins)]])}</div>
+        <div class="verdict ${costShare <= A.share ? "ok" : "bad"}">That's <b>${pct(costShare)}</b> of the median income. Lenders look for 28% or less.</div>
+        <p class="faint">${dollars(r.val)} home (Census median), 20% down, ${(cost.rate * 100).toFixed(2)}% 30-year rate.</p>
+      </section>`;
+  }
+  function drawHome() {
+    const k = S.place, m = monthly(k).filter((q) => q.x >= 2015);
+    const host = document.getElementById("spark"); if (!host) return;
+    const read = document.createElement("div"); read.className = "readout"; host.before(read);
+    lineChart(host, read, [{ name: placeOf(k).short, color: "--accent", pts: m.map((q) => ({ x: q.x, v: q.v, key: q.key })), step: 1 / 12, fill: true }],
+      { label: "Typical home value since 2015", fmt: { tick: short$, val: dollars, when: (h) => monthName(h.key) } });
+  }
+
+  const METRICS = {
+    value: { label: "Home value", note: "Zillow typical home value, monthly", monthly: true, fmt: short$, val: dollars },
+    income: { label: "Income", note: "Census median household income, yearly", get: (r) => r.inc, fmt: short$, val: dollars },
+    ratio: { label: "Price ÷ income", note: "Zillow value ÷ Census income, yearly", get: (r) => r.z && r.z / r.inc, fmt: (v) => (+v.toFixed(1)) + "×", val: times },
+    afford: { label: "Can afford", note: "Share of households who could buy the median home", get: (r, k) => affordShare(k, r), fmt: (v) => Math.round(v * 100) + "%", val: pct },
+  };
+  function trends() {
+    const m = METRICS[S.metric], cmp = S.place === "California" ? "United States" : "California";
+    return `<header class="head"><span class="eyebrow">Trends</span><h1>${esc(m.label)}</h1><p class="muted">${esc(placeOf(S.place).short)} compared with ${esc(placeOf(cmp).short)}</p></header>
+      <div class="seg" role="group" aria-label="Measure">${Object.entries(METRICS).map(([k, v]) => `<button data-metric="${k}" aria-pressed="${k === S.metric}">${v.label}</button>`).join("")}</div>
+      ${chips(S.place, "place")}
+      <section class="card"><div class="readout" id="trend-read"></div><div class="chart" id="trend"></div><p class="faint">${esc(m.note)}. ${m.monthly ? "" : "No Census estimates were released for 2020. "}Drag across the chart to compare.</p></section>
+      <section class="card" id="trend-sum"></section>`;
+  }
+  function drawTrends() {
+    const m = METRICS[S.metric], cmp = S.place === "California" ? "United States" : "California";
+    const host = document.getElementById("trend"); if (!host) return;
+    const make = (k) => m.monthly ? monthly(k).map((q) => ({ x: q.x, v: q.v, key: q.key })) : rows(k).map((r) => ({ x: r.y, v: m.get(r, k), key: String(r.y) }));
+    const a = make(S.place), b = make(cmp);
+    lineChart(host, document.getElementById("trend-read"), [
+      { name: placeOf(S.place).short, color: "--accent", pts: a, step: m.monthly ? 1 / 12 : 1, width: 2.6 },
+      { name: placeOf(cmp).short, color: "--faint", pts: b, step: m.monthly ? 1 / 12 : 1, dash: true, width: 1.8 }],
+      { label: m.label, gap: !m.monthly, fmt: { tick: m.fmt, val: m.val, when: (h) => m.monthly ? monthName(h.key) : h.key } });
+    const valid = a.filter((p) => p.v != null), first = valid.find((p) => p.x >= 2015) || valid[0], last = valid[valid.length - 1];
+    const peak = valid.reduce((x, y) => y.v > x.v ? y : x, valid[0]);
+    const lbl = (p) => m.monthly ? monthName(p.key) : p.key;
+    const change = S.metric === "afford" ? `${Math.round((last.v - first.v) * 100) >= 0 ? "+" : "−"}${Math.abs(Math.round((last.v - first.v) * 100))} points` : signed(last.v / first.v - 1);
+    document.getElementById("trend-sum").innerHTML = `<h3>${esc(placeOf(S.place).short)} at a glance</h3>
+      <dl class="kv"><div><dt>Latest (${esc(lbl(last))})</dt><dd>${esc(m.val(last.v))}</dd></div>
+        <div><dt>${esc(lbl(first))}</dt><dd>${esc(m.val(first.v))}</dd></div>
+        <div><dt>Change since ${esc(lbl(first))}</dt><dd>${change}</dd></div>
+        <div><dt>Highest (${esc(lbl(peak))})</dt><dd>${esc(m.val(peak.v))}</dd></div></dl>`;
+  }
+
+  const BINS = [5, 6, 7, 8, 9];
+  const bin = (v) => { let i = 0; while (i < BINS.length && v >= BINS[i]) i++; return i + 1; };
+  let RANKED;
+  function map() {
+    RANKED = MAP.counties.filter((c) => c.income).map((c) => ({ ...c, ratio: c.value / c.income })).sort((a, b) => b.ratio - a.ratio).map((c, i) => ({ ...c, rank: i + 1 }));
+    const by = Object.fromEntries(RANKED.map((c) => [c.name, c]));
+    const order = MAP.counties.map((c, i) => [c, i]).sort((a, b) => (OURS.has(a[0].name) || a[0].name === S.county) - (OURS.has(b[0].name) || b[0].name === S.county));
+    const paths = order.map(([c, i]) => { const r = by[c.name]; const cls = [OURS.has(c.name) ? "ours" : "", c.name === S.county ? "sel" : ""].join(" ");
+      return `<path data-county="${esc(c.name)}" class="${cls}" d="${c.d}" fill="var(${r ? "--m" + bin(r.ratio) : "--sunken"})"><title>${esc(c.name)}</title></path>`; }).join("");
+    const c = by[S.county];
+    return `<header class="head"><span class="eyebrow">California map</span><h1>58 counties</h1><p class="muted">Median home value ÷ median household income, ACS ${esc(MAP.years)}. Deeper blue is less affordable. Tap a county.</p></header>
+      <section class="card" aria-live="polite"><div class="row"><h2>${esc(c.name)}</h2><span class="delta">#${c.rank} of ${RANKED.length}</span></div>
+        <div class="tiles"><div class="tile"><span class="l">Price ÷ income</span><span class="v num">${times(c.ratio)}</span></div><div class="tile"><span class="l">Median home value</span><span class="v num">${short$(c.value)}</span></div></div>
+        <p class="faint">Median household income ${dollars(c.income)}. California overall: ${times(MAP.state.value / MAP.state.income)}.</p></section>
+      <section class="card"><div class="map"><svg viewBox="0 0 ${MAP.width} ${MAP.height}" role="img" aria-label="California counties shaded by price-to-income ratio">${paths}</svg></div>
+        <div class="scale" aria-hidden="true"><span>&lt;5×</span>${[1, 2, 3, 4, 5, 6].map((i) => `<i style="background:var(--m${i})"></i>`).join("")}<span>9×+</span></div></section>
+      <section class="card"><h3>Least affordable first</h3><div class="list">${RANKED.map((r) => `<button data-county="${esc(r.name)}" class="${OURS.has(r.name) ? "ours" : ""}"><span class="rk">${r.rank}</span><span>${esc(r.name.replace(" County", ""))}</span><b>${times(r.ratio)}</b></button>`).join("")}</div></section>`;
+  }
+
+  const FIELDS = {
+    price: ["Home price", 100000, 3000000, 10000, dollars], income: ["Household income", 20000, 600000, 1000, dollars],
+    down: ["Down payment", 0, 50, 1, (v) => v + "%"], rate: ["Mortgage rate", 2, 10, 0.05, (v) => (+v).toFixed(2) + "%"],
+    tax: ["Property tax / year", 0.5, 2, 0.05, (v) => (+v).toFixed(2) + "%"], ins: ["Insurance / year", 0.1, 1.5, 0.05, (v) => (+v).toFixed(2) + "%"],
+    hoa: ["HOA / month", 0, 1000, 25, dollars], maint: ["Maintenance / year", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"],
+    dep: ["Depreciation / year", 0, 3, 0.1, (v) => (+v).toFixed(1) + "%"], app: ["Appreciation / year", -5, 10, 0.1, (v) => (v > 0 ? "+" : "") + (+v).toFixed(1) + "%"],
+  };
+  const field = (k) => { const [label, min, max, step, f] = FIELDS[k]; return `<div class="field"><label for="f-${k}">${label}<b id="v-${k}">${f(S.calc[k])}</b></label><input type="range" id="f-${k}" data-calc="${k}" min="${min}" max="${max}" step="${step}" value="${S.calc[k]}"></div>`; };
+  function calc() {
+    return `<header class="head"><span class="eyebrow">Calculator</span><h1>Can I afford it?</h1><p class="muted">Start from a place's medians, then adjust.</p></header>
+      ${chips("", "preset")}
+      <section class="card" id="calc-out" aria-live="polite"></section>
+      <section class="card">${["price", "income", "down", "rate"].map(field).join("")}
+        <details><summary>More assumptions</summary><div class="fields">${["tax", "ins", "hoa", "maint", "dep", "app"].map(field).join("")}
+          <p class="faint">Under 20% down adds mortgage insurance (0.5% of the loan a year). Depreciation is wear on the building, not the land. Appreciation is a gain only when you sell, and prices can fall.</p></div></details></section>`;
+  }
+  function drawCalc() {
+    const c = S.calc, host = document.getElementById("calc-out"); if (!host) return;
+    const loan = c.price * (1 - c.down / 100), pmiR = c.down < 20 ? 0.005 : 0;
+    const pi = loan * piFactor(c.rate / 100), tax = c.price * c.tax / 1200, ins = c.price * c.ins / 1200, pmi = loan * pmiR / 12, hoa = +c.hoa;
+    const maint = c.price * c.maint / 1200, dep = c.price * c.dep / 1200, gain = c.price * c.app / 1200;
+    const pay = pi + tax + ins + pmi + hoa, full = pay + maint + dep, share = pay * 12 / c.income;
+    const per = (1 - c.down / 100) * (piFactor(c.rate / 100) + pmiR / 12) + (c.tax + c.ins) / 1200, max = Math.max(0, (c.income * A.share / 12 - hoa) / per);
+    const parts = [["Loan", "--s1", pi], ["Property tax", "--s2", tax], ["Insurance", "--s3", ins], ["Mortgage insurance", "--s4", pmi], ["HOA", "--s5", hoa], ["Maintenance", "--s6", maint], ["Depreciation", "--s7", dep]].filter((p) => p[2] > 0);
+    host.innerHTML = `<div class="donut-row"><div class="donut">${donut(parts.map((p) => [p[1], p[2]]), 128, dollars(full), "per month")}</div>${legend(parts.map((p) => [p[0], p[1], dollars(p[2])]))}</div>
+      <div class="verdict ${share <= A.share ? "ok" : "bad"}">The payment of ${dollars(pay)} is <b>${pct(share)}</b> of income: ${share <= A.share ? "within" : "above"} the 28% lenders allow.</div>
+      <dl class="kv"><div><dt>Cash down</dt><dd>${dollars(c.price - loan)}</dd></div>
+        <div><dt>Income needed</dt><dd>${dollars(pay * 12 / A.share)}</dd></div>
+        <div><dt>Most you could pay</dt><dd>${dollars(max)}</dd></div>
+        <div><dt>Appreciation</dt><dd>${gain >= 0 ? "−" : "+"}${dollars(Math.abs(gain))}/mo</dd></div>
+        <div class="total"><dt>Net cost after appreciation</dt><dd>${full - gain < 0 ? "−" : ""}${dollars(Math.abs(full - gain))}/mo</dd></div></dl>`;
+    Object.keys(FIELDS).forEach((k) => { const b = document.getElementById("v-" + k); if (b) b.textContent = FIELDS[k][4](c[k]); });
+  }
+  function preset(k) {
+    const p = placeOf(k), r = lastRow(k), m = DATA.monthly[k].v;
+    Object.assign(S.calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y], tax: p.tax * 100, ins: 0.35, down: 20, hoa: 0, maint: 1, dep: 0.6,
+      app: Math.round((Math.pow(m[m.length - 1] / m[m.length - 121], 0.1) - 1) * 1000) / 10 });
+    Object.keys(FIELDS).forEach((f) => { const el = document.getElementById("f-" + f); if (el) el.value = S.calc[f]; });
+    document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === k)));
+    drawCalc(); toast(`Filled in with ${p.short}'s ${r.y} medians`);
+  }
+
+  function about() {
+    const qs = PAGE ? PAGE.questions : [];
+    const status = { "not-started": "Not started", draft: "Drafting", done: "Done" };
+    const m = monthly("Santa Barbara County");
+    return `<header class="head"><span class="eyebrow">About this research</span><h1>${esc(PAGE ? PAGE.title : "Central Coast Housing")}</h1>
+        ${PAGE && PAGE.author ? `<p class="muted">${esc(PAGE.author)} · SRP capstone research project</p>` : ""}</header>
+      <section class="card"><h3>Research questions</h3><ol class="qs">${qs.map((q) => `<li><span>${esc(q.question)}<span class="status ${q.status === "done" ? "done" : q.status === "draft" ? "draft" : ""}">${status[q.status] || ""}</span></span></li>`).join("")}</ol></section>
+      <section class="links" aria-label="Links">
+        <a href="./">Full research website</a>
+        <a href="./#methods">Sources and methods</a>
+        <a href="https://github.com/alexeustice5-cmd/AlexEusticeSRPcapstone" target="_blank" rel="noopener">Data and code on GitHub</a></section>
+      <section class="card"><h3>Data</h3><p class="muted" style="font-size:13.5px">U.S. Census Bureau American Community Survey (estimates through ${LAST}), Zillow Home Value Index (through ${monthName(m[m.length - 1].key)}), Freddie Mac mortgage rates and the Consumer Price Index. Updated automatically twice a month.</p></section>
+      <section class="card"><h3>Install the app</h3><p class="muted" style="font-size:13.5px">iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>. Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>. It opens full screen and works offline with the last data it loaded.</p></section>
+      ${PAGE && PAGE.author ? `<p class="cite">Cite as: ${esc(PAGE.author.split(" ").slice(-1)[0])}, ${esc(PAGE.author[0])}. (${new Date().getFullYear()}). <i>${esc(PAGE.title)}</i>. SRP capstone research project.</p>` : ""}`;
+  }
+
+  // ---------- shell ----------
+  const SCREENS = { home: [home, drawHome], trends: [trends, drawTrends], map: [map, null], calc: [calc, drawCalc], about: [about, null] };
+  function render(tab, keepScroll) {
+    const views = document.getElementById("views");
+    if (!views.querySelector(".view")) views.innerHTML = TABS.map(([id, label]) => `<section class="view" id="view-${id}" aria-label="${label}" aria-hidden="true"></section>`).join("");
+    const el = document.getElementById("view-" + tab), y = el.scrollTop;
+    el.innerHTML = SCREENS[tab][0]();
+    if (SCREENS[tab][1]) SCREENS[tab][1]();
+    if (keepScroll) el.scrollTop = y;
+  }
+  function go(tab) {
+    S.tab = tab;
+    document.querySelectorAll(".view").forEach((v) => v.setAttribute("aria-hidden", String(v.id !== "view-" + tab)));
+    document.querySelectorAll(".tabbar button").forEach((b) => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
+    if (tab === "calc" || tab === "trends") { render(tab, true); }
+    try { history.replaceState(null, "", "#" + tab); } catch (e) {}
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tab) return go(b.dataset.tab);
+    if (b.dataset.place) { S.place = b.dataset.place; render("home", true); render("trends", true); return; }
+    if (b.dataset.metric) { S.metric = b.dataset.metric; render("trends", true); return; }
+    if (b.dataset.preset) return preset(b.dataset.preset);
+  });
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-county]"); if (!c) return;
+    S.county = c.dataset.county; render("map", true);
+    if (c.tagName === "BUTTON") document.getElementById("view-map").scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  document.addEventListener("input", (e) => { const k = e.target.dataset.calc; if (!k) return; S.calc[k] = +e.target.value; document.querySelectorAll("[data-preset]").forEach((b) => b.setAttribute("aria-pressed", "false")); drawCalc(); });
+  let rw; window.addEventListener("resize", () => { clearTimeout(rw); rw = setTimeout(() => { render("home", true); render("trends", true); }, 150); });
+  const tick = () => { const d = new Date(); document.getElementById("clock").textContent = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s?[AP]M/i, ""); };
+  tick(); setInterval(tick, 30000);
+
+  document.getElementById("tabbar").innerHTML = TABS.map(([id, label, icon]) =>
+    `<button data-tab="${id}" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icon}</svg>${label}</button>`).join("");
+
+  const get = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(p); return r.json(); });
+  Promise.all([get("data/places.json"), get("data/ca_map.json"), get("content/page.json").catch(() => null)]).then(([d, m, pg]) => {
+    DATA = d; MAP = m; PAGE = pg;
+    LAST = Math.max(...DATA.oneYear.California.map((r) => r.y));
+    preset.silent = true;
+    const r = lastRow("Santa Barbara County");
+    Object.assign(S.calc, { price: Math.round(r.val / 10000) * 10000, income: Math.round(r.inc / 1000) * 1000, rate: DATA.rates[r.y] });
+    TABS.forEach(([id]) => render(id));
+    const start = location.hash.slice(1);
+    go(SCREENS[start] ? start : "home");
+  }).catch((err) => {
+    document.getElementById("views").innerHTML = `<div class="loading" style="padding:24px;text-align:center">Couldn't load the data. Check your connection and try again.<br><small class="faint">${esc(err.message)}</small></div>`;
+  });
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

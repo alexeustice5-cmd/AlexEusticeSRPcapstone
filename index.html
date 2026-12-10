@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Central Coast Housing Affordability</title>
 <meta name="description" content="Home values and household incomes in Santa Barbara, Ventura and San Luis Obispo, compared with California and the United States.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout: left section nav + marketing-style sections. Each = pill label, tight headline, grey subtext, then an app window on a soft gradient panel with halftone dots. */
@@ -964,6 +967,7 @@ h4 { font-family: var(--font); font-size: 12px; text-transform: uppercase; lette
     document.getElementById("app").innerHTML = `<div class="page">
       <div class="topwrap"><div class="topbar"><a class="brand" href="#overview"><span class="brand-mark">${houseIcon}</span>Central Coast Housing</a>
         <span class="seg" role="group" aria-label="Dollar amounts"><button type="button" data-real="0" aria-pressed="${!real}" title="Dollars as reported each year">Nominal $</button><button type="button" data-real="1" aria-pressed="${real}" title="Adjusted for inflation with the Consumer Price Index">${BASE} $</button></span>
+        <a class="btn" href="app.html" title="Open the mobile app">Mobile app</a>
         <button class="btn" type="button" id="print" title="Print, or choose Save as PDF">Print / PDF</button>
         <a class="btn" href="https://github.com/${REPO}/tree/${BRANCH}/content" target="_blank" rel="noopener">${pencil}Edit on GitHub</a></div></div>
       <div class="layout">${sidenav()}<main class="main">
